@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandi Semaphore - Misi Pengembaraan</title>
+    <!-- Tailwind CSS untuk layout responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font JetBrains Mono & Inter untuk kesan berkas catatan rahasia -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        paper: {
+                            DEFAULT: '#f5f2ed',
+                            light: '#faf8f5',
+                            dark: '#e8e3da',
+                        },
+                        ink: {
+                            DEFAULT: '#0a1924',
+                            soft: '#1e2f3d',
+                            muted: '#4a5a68',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Latar belakang kertas sketsa putih gading dengan tekstur titik-titik (dot-grid) */
+        .bg-sketch-paper {
+            background-color: #f5f2ed;
+            background-image: radial-gradient(rgba(10, 25, 36, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Kartu utama bergaya panel komik / sketsa kertas */
+        .sketch-card {
+            background-color: #faf8f5;
+            border: 3px solid #0a1924;
+            box-shadow: 6px 6px 0px #0a1924;
+        }
+
+        /* Kotak status bergaya catatan tegas */
+        .sketch-box {
+            background-color: #f5f2ed;
+            border: 2px solid #0a1924;
+            box-shadow: 3px 3px 0px #0a1924;
+        }
+
+        /* Tombol utama tinta pekat dengan bayangan keras offset */
+        .sketch-btn-primary {
+            background-color: #0a1924;
+            color: #faf8f5;
+            border: 2px solid #0a1924;
+            box-shadow: 4px 4px 0px #4a5a68;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .sketch-btn-primary:hover:not(:disabled) {
+            background-color: #162a3a;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #0a1924;
+        }
+        .sketch-btn-primary:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #0a1924;
+        }
+
+        /* Progress bar bergaya arsir miring tinta */
+        .hatch-fill {
+            background-color: #0a1924;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                #0a1924,
+                #0a1924 6px,
+                #2a3e4f 6px,
+                #2a3e4f 10px
+            );
+        }
+
+        /* Animasi rotasi mulus pada sendi bahu pemeraga semaphore */
+        .arm-pivot {
+            transition: transform 0.45s cubic-bezier(0.34, 1.35, 0.64, 1);
+            transform-box: view-box;
+        }
+    </style>
+</head>
+<body class="bg-sketch-paper text-ink min-h-screen flex flex-col justify-center items-center p-4 font-sans selection:bg-ink selection:text-paper-light">
+
+    <!-- Container Utama -->
+    <main class="relative z-10 w-full max-w-md sketch-card rounded-2xl p-6 sm:p-8">
+
+        <!-- Header Status Misi -->
+        <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-dashed border-ink/40">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex rounded-full h-3 w-3 bg-ink"></span>
+                <span class="font-mono text-xs font-bold tracking-widest text-ink uppercase">BERKAS MISI // 03</span>
+            </div>
+            <span id="status-badge" class="font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink uppercase">
+                STANDBY
+            </span>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 1: PERSIAPAN                        -->
+        <!-- ========================================= -->
+        <section id="screen-intro" class="space-y-6">
+            <div class="text-center space-y-3">
+                <div class="mx-auto w-16 h-16 rounded-xl sketch-box flex items-center justify-center text-ink">
+                    <!-- Ikon Bendera Semaphore SVG -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="6" y1="21" x2="6" y2="4" />
+                        <polygon points="6,4 18,4 18,13 6,13" fill="#faf8f5" stroke="#0a1924" />
+                        <polygon points="6,4 18,4 6,13" fill="#0a1924" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink uppercase">Sandi Semaphore</h1>
+                <p class="text-sm text-ink-muted leading-relaxed">
+                    Siapkan alat tulis dan amati posisi kedua bendera yang dikibarkan oleh pemeraga. Terjemahkan setiap posisi untuk menemukan petunjuk lokasi pos berikutnya.
+                </p>
+            </div>
+
+            <!-- Box Catatan Penting -->
+            <div class="sketch-box rounded-xl p-3.5 text-center space-y-1">
+                <p class="text-[11px] font-mono font-bold uppercase tracking-wider text-ink-muted">Aturan Peragaan</p>
+                <p class="text-sm font-semibold text-ink">
+                    Pemeraga menghadap depan. Sinyal hanya diputar satu kali tanpa henti.
+                </p>
+            </div>
+
+            <!-- Tombol Mulai Peragaan -->
+            <div class="pt-1">
+                <button id="btn-start" onclick="startTransmission()" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Mulai Peragaan</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-[11px] font-mono text-center text-ink-muted">
+                *Huruf tidak ditampilkan di layar. Fokus pada arah kedua bendera.
+            </p>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 2: HITUNG MUNDUR (3 - 2 - 1)        -->
+        <!-- ========================================= -->
+        <section id="screen-countdown" class="hidden space-y-6 text-center py-4">
+            <div class="space-y-1">
+                <h2 class="text-lg font-extrabold text-ink uppercase tracking-wide">Bersiap...</h2>
+                <p class="text-xs font-mono text-ink-muted">Perhatikan kedua lengan pemeraga</p>
+            </div>
+
+            <div class="flex flex-col items-center justify-center py-6">
+                <div class="w-40 h-40 rounded-full sketch-box bg-paper-light border-4 flex items-center justify-center">
+                    <span id="countdown-number" class="font-mono text-7xl font-extrabold text-ink">3</span>
+                </div>
+            </div>
+
+            <p class="text-xs font-mono text-ink-muted">
+                Peragaan segera dimulai...
+            </p>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 3: PERAGAAN SEMAPHORE (SVG)         -->
+        <!-- (Tanpa teks huruf & tanpa tombol Hentikan)-->
+        <!-- ========================================= -->
+        <section id="screen-play" class="hidden space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 id="play-phase-title" class="text-base font-extrabold text-ink uppercase tracking-wide">Sedang Mengibarkan</h2>
+                    <p id="play-phase-subtitle" class="text-[11px] font-mono text-ink-muted">Amati arah lengan kiri &amp; kanan</p>
+                </div>
+                <span id="signal-counter" class="font-mono text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-ink bg-paper text-ink">
+                    Sinyal 0 / 0
+                </span>
+            </div>
+
+            <!-- Panggung Pemeraga Semaphore SVG -->
+            <div class="sketch-box bg-paper-light rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                <svg id="semaphore-svg" viewBox="0 0 320 300" class="w-full h-auto max-h-[300px]" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Panduan 8 Arah Mata Angin (Kompas Tipis di Belakang Pemeraga) -->
+                    <g opacity="0.22" stroke="#0a1924" stroke-width="1.2" stroke-dasharray="4 4">
+                        <!-- Lingkaran Panduan -->
+                        <circle cx="160" cy="148" r="108" fill="none" />
+                        <circle cx="160" cy="148" r="64" fill="none" />
+                        <!-- Garis Arah Vertikal, Horizontal, & Diagonal -->
+                        <line x1="160" y1="30" x2="160" y2="266" />
+                        <line x1="42" y1="148" x2="278" y2="148" />
+                        <line x1="76" y1="64" x2="244" y2="232" />
+                        <line x1="244" y1="64" x2="76" y2="232" />
+                    </g>
+
+                    <!-- Titik Penanda 8 Arah -->
+                    <g fill="#0a1924" opacity="0.35">
+                        <circle cx="160" cy="40" r="3" />   <!-- Atas -->
+                        <circle cx="236" cy="72" r="3" />   <!-- Kanan Atas -->
+                        <circle cx="268" cy="148" r="3" />  <!-- Kanan -->
+                        <circle cx="236" cy="224" r="3" />  <!-- Kanan Bawah -->
+                        <circle cx="160" cy="256" r="3" />  <!-- Bawah -->
+                        <circle cx="84" cy="224" r="3" />   <!-- Kiri Bawah -->
+                        <circle cx="52" cy="148" r="3" />   <!-- Kiri -->
+                        <circle cx="84" cy="72" r="3" />    <!-- Kiri Atas -->
+                    </g>
+
+                    <!-- Garis Lantai / Bayangan -->
+                    <line x1="95" y1="276" x2="225" y2="276" stroke="#0a1924" stroke-width="3" stroke-linecap="round" />
+                    <ellipse cx="160" cy="276" rx="42" ry="5" fill="#0a1924" opacity="0.18" />
+
+                    <!-- Kaki & Sepatu Pemeraga -->
+                    <g stroke="#0a1924" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Kaki Kiri (di sisi kiri layar) -->
+                        <path d="M148 206 L142 268" stroke-width="11" fill="none" />
+                        <!-- Kaki Kanan (di sisi kanan layar) -->
+                        <path d="M172 206 L178 268" stroke-width="11" fill="none" />
+                        <!-- Sepatu -->
+                        <path d="M128 272 L149 272 L149 266 L134 266 Z" fill="#0a1924" stroke-width="2" />
+                        <path d="M171 272 L192 272 L186 266 L171 266 Z" fill="#0a1924" stroke-width="2" />
+                    </g>
+
+                    <!-- Badan / Seragam Pemeraga Bergaya Sketsa Tinta -->
+                    <g>
+                        <!-- Torso -->
+                        <path d="M134 134 L186 134 L179 210 L141 210 Z" fill="#0a1924" stroke="#0a1924" stroke-width="3" stroke-linejoin="round" />
+                        <!-- Kerah Kemeja / Kacu Putih Kertas -->
+                        <polygon points="146,134 174,134 160,156" fill="#faf8f5" stroke="#0a1924" stroke-width="2" />
+                        <!-- Garis Dasi / Tanda Dada -->
+                        <line x1="160" y1="146" x2="160" y2="176" stroke="#faf8f5" stroke-width="2.5" stroke-linecap="round" />
+                        <!-- Sabuk -->
+                        <rect x="140" y="196" width="40" height="7" fill="#faf8f5" stroke="#0a1924" stroke-width="2" />
+                    </g>
+
+                    <!-- Kepala & Rambut Sketsa -->
+                    <g>
+                        <!-- Leher -->
+                        <rect x="154" y="122" width="12" height="14" fill="#faf8f5" stroke="#0a1924" stroke-width="2.5" />
+                        <!-- Wajah -->
+                        <circle cx="160" cy="108" r="19" fill="#faf8f5" stroke="#0a1924" stroke-width="3" />
+                        <!-- Rambut / Topi Gaya Manga -->
+                        <path d="M140 105 C139 84, 181 84, 180 105 C175 96, 168 95, 160 98 C152 95, 145 96, 140 105 Z" fill="#0a1924" />
+                        <!-- Mata & Ekspresi Fokus -->
+                        <circle cx="153" cy="109" r="2" fill="#0a1924" />
+                        <circle cx="167" cy="109" r="2" fill="#0a1924" />
+                        <line x1="156" y1="117" x2="164" y2="117" stroke="#0a1924" stroke-width="2" stroke-linecap="round" />
+                    </g>
+
+                    <!-- LENGAN KIRI (Sisi Kiri Layar, Pivot di Bahu: 134, 148) -->
+                    <!-- Sudut 0 deg = Lurus ke Bawah -->
+                    <g id="arm-left" class="arm-pivot" style="transform-origin: 134px 148px; transform: rotate(15deg);">
+                        <!-- Batang Lengan -->
+                        <line x1="134" y1="148" x2="134" y2="196" stroke="#0a1924" stroke-width="10" stroke-linecap="round" />
+                        <line x1="134" y1="148" x2="134" y2="196" stroke="#faf8f5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 10" opacity="0.2" />
+                        <!-- Tongkat Bendera -->
+                        <line x1="134" y1="196" x2="134" y2="256" stroke="#0a1924" stroke-width="3.5" stroke-linecap="round" />
+                        <!-- Bendera Semaphore Diagonal (Hitam & Kertas) -->
+                        <g>
+                            <rect x="102" y="224" width="32" height="32" fill="#faf8f5" stroke="#0a1924" stroke-width="2.5" />
+                            <polygon points="134,256 102,256 134,224" fill="#0a1924" />
+                        </g>
+                        <!-- Tangan / Kepalan -->
+                        <circle cx="134" cy="196" r="5" fill="#faf8f5" stroke="#0a1924" stroke-width="2.5" />
+                        <!-- Sendi Bahu -->
+                        <circle cx="134" cy="148" r="5" fill="#faf8f5" stroke="#0a1924" stroke-width="2.5" />
+                    </g>
+
+                    <!-- LENGAN KANAN (Sisi Kanan Layar, Pivot di Bahu: 186, 148) -->
+                    <!-- Sudut 0 deg = Lurus ke Bawah -->
+                    <g id="arm-right" class="arm-pivot" style="transform-origin: 186px 148px; transform: rotate(-15deg);">
+                        <!-- Batang Lengan -->
+                        <line x1="186" y1="148" x2="186" y2="196" stroke="#0a1924" stroke-width="10" stroke-linecap="round" />
+                        <line x1="186" y1="148" x2="186" y2="196" stroke="#faf8f5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 10" opacity="0.2" />
+                        <!-- Tongkat Bendera -->
+                        <line x1="186" y1="196" x2="186" y2="256" stroke="#0a1924" stroke-width="3.5" stroke-linecap="round" />
+                        <!-- Bendera Semaphore Diagonal (Hitam & Kertas) -->
+                        <g>
+                            <rect x="186" y="224" width="32" height="32" fill="#faf8f5" stroke="#0a1924" stroke-width="2.5" />
+                            <polygon points="186,256 218,256 186,224" fill="#0a1924" />
+                        </g>
+                        <!-- Tangan / Kepalan -->
+                        <circle cx="186" cy="196" r="5" fill="#faf8f5" stroke="#0a1924" stroke-width="2.5" />
+                        <!-- Sendi Bahu -->
+                        <circle cx="186" cy="148" r="5" fill="#faf8f5" stroke="#0a1924" stroke-width="2.5" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Indikator Progress Bar Bergaya Arsir Tinta -->
+            <div class="space-y-2">
+                <div class="w-full bg-paper rounded-md h-4 overflow-hidden border-2 border-ink p-0.5">
+                    <div id="progress-bar" class="hatch-fill h-full w-0 rounded-sm transition-all duration-300"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono font-bold text-ink">
+                    <span id="progress-text">Memulai peragaan...</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 4: SELESAI (MINTA ULANG WHATSAPP)   -->
+        <!-- ========================================= -->
+        <section id="screen-result" class="hidden space-y-6 text-center">
+            <div class="space-y-5">
+                <div class="mx-auto w-20 h-20 rounded-full sketch-box bg-ink text-paper-light flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-extrabold text-ink uppercase">Peragaan Selesai</h2>
+                    <p class="text-sm text-ink-muted leading-relaxed">
+                        Semua posisi bendera semaphore telah diperagakan. Silakan terjemahkan catatan Anda dan temukan lokasi pos berikutnya.
+                    </p>
+                </div>
+
+                <!-- Tombol Utama Minta Ulang via WhatsApp -->
+                <a id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path d="M20.52 3.48A11.82 11.82 0 0012.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.9 11.9 0 005.82 1.49h.01c6.58 0 11.95-5.37 11.95-11.96 0-3.19-1.24-6.19-3.5-8.41zM12.07 21.8h-.01a9.86 9.86 0 01-5.02-1.37l-.36-.21-3.7.97.99-3.61-.24-.37a9.85 9.85 0 01-1.51-5.25c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.9 6.99c0 5.45-4.44 9.84-9.93 9.84zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01s-.52.07-.79.37c-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                    </svg>
+                    <span>Minta Ulang via WhatsApp</span>
+                </a>
+
+                <p class="text-[11px] font-mono text-ink-muted">
+                    Terlewat atau belum jelas? Hubungi panitia lewat tombol di atas.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+         * KONFIGURASI MISI (SILAKAN EDIT BAGIAN INI SESUAI KEBUTUHAN)
+         * ===================================================================== */
+
+        // 1. Pesan rahasia petunjuk lokasi pos yang akan diperagakan
+        const SECRET_MESSAGE = "LAPANGAN BULU TANGKIS DEPAG";
+
+        // 2. Durasi setiap huruf ditampilkan (dalam milidetik)
+        const LETTER_DURATION_MS = 1800;
+
+        // 3. Jeda singkat antar huruf (dalam milidetik)
+        const GAP_DURATION_MS = 400;
+
+        // 4. Nomor WhatsApp panitia (gunakan kode negara tanpa tanda '+')
+        const WA_NUMBER = "6283878085393";
+
+        // 5. Pesan otomatis saat peserta meminta pengulangan via WhatsApp
+        const WA_MESSAGE_TEXT = "Halo Kak, kami gagal membaca sandi semaphore dan ingin mengulang.";
+
+        /* =====================================================================
+         * TABEL SUDUT SANDI SEMAPHORE INTERNASIONAL (DARI SUDUT PANDANG PENONTON)
+         * Konvensi rotasi SVG:
+         * - 0 deg   = Lurus ke Bawah (Jam 6)
+         * - Lengan Kiri (sisi kiri layar):
+         *     Bawah = 0, Kiri Bawah = 45, Kiri = 90, Kiri Atas = 135, Atas = 180,
+         *     Menyeberang ke Kanan: Kanan Atas = 225, Kanan = 270, Kanan Bawah = 315
+         * - Lengan Kanan (sisi kanan layar):
+         *     Bawah = 0, Kanan Bawah = -45, Kanan = -90, Kanan Atas = -135, Atas = -180,
+         *     Menyeberang ke Kiri: Kiri Atas = -225, Kiri = -270, Kiri Bawah = -315
+         * Format: [leftAngle, rightAngle]
+         * ===================================================================== */
+        const SEMAPHORE_MAP = {
+            ' ': [15, -15],     // Istirahat / Spasi (Silang/Lurus di bawah)
+            'A': [45, 0],       // Kiri bawah + Bawah
+            'B': [90, 0],       // Kiri + Bawah
+            'C': [135, 0],      // Kiri atas + Bawah
+            'D': [180, 0],      // Atas + Bawah
+            'E': [0, -135],     // Bawah + Kanan atas
+            'F': [0, -90],      // Bawah + Kanan
+            'G': [0, -45],      // Bawah + Kanan bawah
+            'H': [90, 315],     // Kiri + Kanan bawah (silang depan)
+            'I': [135, 315],    // Kiri atas + Kanan bawah (disederhanakan: [45, 225]?)
+            'J': [180, -90],    // Atas + Kanan
+            'K': [45, -180],    // Kiri bawah + Atas
+            'L': [45, -135],    // Kiri bawah + Kanan atas
+            'M': [45, -90],     // Kiri bawah + Kanan
+            'N': [45, -45],     // Kiri bawah + Kanan bawah
+            'O': [135, -270],   // Kiri atas + Kiri
+            'P': [90, -180],    // Kiri + Atas
+            'Q': [90, -135],    // Kiri + Kanan atas
+            'R': [90, -90],     // Kiri + Kanan (Rentang horizontal)
+            'S': [90, -45],     // Kiri + Kanan bawah
+            'T': [135, -180],   // Kiri atas + Atas
+            'U': [135, -135],   // Kiri atas + Kanan atas
+            'V': [180, -45],    // Atas + Kanan bawah
+            'W': [-90, -135],   // Kanan (silang) + Kanan atas
+            'X': [-45, -135],   // Kanan bawah (silang) + Kanan atas
+            'Y': [135, -90],    // Kiri atas + Kanan
+            'Z': [-90, -45],    // Kanan (silang) + Kanan bawah
+            // Tanda Angka (Numerals) menggunakan posisi standar semaphore huruf A-J
+            'NUM': [180, -135]  // Tanda mulai angka (#)
+        };
+
+        // Koreksi akurat sudut standar untuk huruf I, O, W, X, Z dari sudut pandang penonton
+        SEMAPHORE_MAP['H'] = [90, -315];   // Kiri Bawah + Kiri -> [45, 90]
+        SEMAPHORE_MAP['H'] = [45, 90];     // Kiri bawah + Kiri (standar H: kanan bawah + kanan bagi pemeraga)
+        SEMAPHORE_MAP['I'] = [45, 135];    // Kiri bawah + Kiri atas
+        SEMAPHORE_MAP['O'] = [90, 135];    // Kiri + Kiri atas
+        SEMAPHORE_MAP['W'] = [-90, -135];  // Kanan + Kanan atas
+        SEMAPHORE_MAP['X'] = [-45, -135];  // Kanan bawah + Kanan atas
+        SEMAPHORE_MAP['Z'] = [-45, -90];   // Kanan bawah + Kanan
+
+        // Pemetaan Angka (0-9) ke posisi huruf Semaphore
+        const DIGIT_TO_LETTER = {
+            '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E',
+            '6': 'F', '7': 'G', '8': 'H', '9': 'I', '0': 'K'
+        };
+
+        /* =====================================================================
+         * VARIABEL STATE & DOM
+         * ===================================================================== */
+        const screens = {
+            intro: document.getElementById('screen-intro'),
+            countdown: document.getElementById('screen-countdown'),
+            play: document.getElementById('screen-play'),
+            result: document.getElementById('screen-result')
+        };
+
+        const armLeft = document.getElementById('arm-left');
+        const armRight = document.getElementById('arm-right');
+        const statusBadge = document.getElementById('status-badge');
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(el => el.classList.add('hidden'));
+            screens[screenName].classList.remove('hidden');
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Menggerakkan kedua lengan pemeraga sesuai sudut [kiri, kanan]
+        function setArmsPose(leftDeg, rightDeg) {
+            armLeft.style.transform = `rotate(${leftDeg}deg)`;
+            armRight.style.transform = `rotate(${rightDeg}deg)`;
+        }
+
+        // Mengubah teks rahasia menjadi daftar pose (tanpa menampilkan teks asli)
+        function buildSemaphoreSequence(message) {
+            const clean = message.toUpperCase().trim().replace(/\s+/g, ' ');
+            const sequence = [];
+            let inNumberMode = false;
+
+            for (let i = 0; i < clean.length; i++) {
+                const char = clean[i];
+
+                if (char === ' ') {
+                    inNumberMode = false;
+                    sequence.push({ pose: SEMAPHORE_MAP[' '], isRest: true });
+                    continue;
+                }
+
+                if (DIGIT_TO_LETTER[char]) {
+                    if (!inNumberMode) {
+                        inNumberMode = true;
+                        sequence.push({ pose: SEMAPHORE_MAP['NUM'], isRest: false });
+                    }
+                    const mappedLetter = DIGIT_TO_LETTER[char];
+                    sequence.push({ pose: SEMAPHORE_MAP[mappedLetter], isRest: false });
+                    continue;
+                }
+
+                if (SEMAPHORE_MAP[char]) {
+                    inNumberMode = false;
+                    sequence.push({ pose: SEMAPHORE_MAP[char], isRest: false });
+                }
+            }
+            return sequence;
+        }
+
+        /* =====================================================================
+         * ALUR UTAMA PERAGAAN SEMAPHORE
+         * ===================================================================== */
+        async function startTransmission() {
+            const countdownEl = document.getElementById('countdown-number');
+            const signalCounter = document.getElementById('signal-counter');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const progressPercent = document.getElementById('progress-percent');
+            const phaseTitle = document.getElementById('play-phase-title');
+            const phaseSubtitle = document.getElementById('play-phase-subtitle');
+
+            statusBadge.textContent = "PERSIAPAN";
+            showScreen('countdown');
+
+            // Hitung mundur 3 - 2 - 1
+            for (let count = 3; count >= 1; count--) {
+                countdownEl.textContent = count;
+                await sleep(1000);
+            }
+
+            // Mulai layar peragaan
+            showScreen('play');
+            statusBadge.textContent = "AKTIF";
+            statusBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-ink text-paper-light uppercase";
+
+            setArmsPose(15, -15);
+            const sequence = buildSemaphoreSequence(SECRET_MESSAGE);
+            const totalSteps = sequence.length;
+
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            signalCounter.textContent = `Sinyal 0 / ${totalSteps}`;
+
+            await sleep(500);
+
+            for (let i = 0; i < totalSteps; i++) {
+                const step = sequence[i];
+                const stepNum = i + 1;
+
+                signalCounter.textContent = `Sinyal ${stepNum} / ${totalSteps}`;
+                phaseTitle.textContent = step.isRest ? "Posisi Istirahat" : "Sedang Mengibarkan";
+                phaseSubtitle.textContent = step.isRest ? "Spasi / Jeda antar kata" : "Amati arah lengan kiri & kanan";
+                progressText.textContent = `Memperagakan sinyal ${stepNum}...`;
+
+                // Putar lengan ke posisi huruf
+                setArmsPose(step.pose[0], step.pose[1]);
+                await sleep(LETTER_DURATION_MS);
+
+                // Update progress bar
+                const percent = Math.round((stepNum / totalSteps) * 100);
+                progressBar.style.width = `${percent}%`;
+                progressPercent.textContent = `${percent}%`;
+
+                // Jeda singkat antar huruf (jika bukan huruf terakhir)
+                if (i < totalSteps - 1) {
+                    setArmsPose(15, -15);
+                    await sleep(GAP_DURATION_MS);
+                }
+            }
+
+            // Kembali ke posisi istirahat di akhir pesan
+            setArmsPose(15, -15);
+            await sleep(600);
+
+            statusBadge.textContent = "SELESAI";
+            statusBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink uppercase";
+
+            // Siapkan tautan WhatsApp otomatis
+            const waBtn = document.getElementById('btn-whatsapp');
+            waBtn.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_MESSAGE_TEXT)}`;
+
+            showScreen('result');
+        }
+    </script>
+</body>
+</html>
