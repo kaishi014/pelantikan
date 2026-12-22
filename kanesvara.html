@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tantangan Sandi Morse Cahaya</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi efek cahaya (glow) untuk lampu indikator Morse */
+        .signal-lamp {
+            transition: background-color 0.05s ease, box-shadow 0.05s ease, transform 0.05s ease;
+        }
+        .signal-lamp.active {
+            background-color: #ffffff;
+            box-shadow: 0 0 60px 20px rgba(255, 255, 255, 0.9), 0 0 120px 40px rgba(250, 204, 21, 0.6);
+            transform: scale(1.05);
+        }
+        /* Layar berkedip penuh sebagai fallback jika senter kamera tidak didukung */
+        #screen-flash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+            transition: background-color 0.03s linear;
+        }
+        #screen-flash-overlay.flash-on {
+            background-color: #ffffff;
+        }
+        #screen-flash-overlay.flash-off {
+            background-color: #000000;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col items-center justify-center p-4 selection:bg-amber-500/30">
+
+    <!-- Overlay Layar Berkedip (Fallback Mode) -->
+    <div id="screen-flash-overlay" class="hidden flash-off"></div>
+
+    <!-- Container Utama -->
+    <main class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10">
+        
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 mb-4 shadow-inner">
+                <!-- Ikon Senter / Cahaya SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">Tantangan Sandi Morse</h1>
+            <p class="text-sm text-slate-400 mt-1">Pecahkan pesan rahasia dari kilatan cahaya.</p>
+        </header>
+
+        <!-- TAHAP 1: Tampilan Awal & Permintaan Izin -->
+        <section id="view-setup" class="space-y-5">
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 text-sm text-slate-300 space-y-2">
+                <p class="font-semibold text-amber-400 flex items-center gap-2">
+                    <span>⚠️</span> Peraturan Penting:
+                </p>
+                <ul class="list-disc list-inside space-y-1 text-slate-400">
+                    <li>Pastikan Anda berada di tempat yang cukup redup.</li>
+                    <li>Sinyal hanya dipancarkan <strong>satu kali</strong>.</li>
+                    <li>Tantangan ini <strong>tidak dapat diulang</strong> meski halaman di-refresh.</li>
+                </ul>
+            </div>
+
+            <!-- Indikator Status Izin Senter -->
+            <div id="permission-status" class="hidden rounded-xl p-3.5 text-sm font-medium border flex items-start gap-3">
+                <span id="status-icon" class="text-lg leading-none">ℹ️</span>
+                <span id="status-text">Menunggu izin...</span>
+            </div>
+
+            <div class="space-y-3 pt-2">
+                <button id="btn-permission" class="w-full py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] border border-slate-700 text-white font-semibold transition flex items-center justify-center gap-2 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Izinkan Senter (Kamera)
+                </button>
+
+                <button id="btn-start" disabled class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-bold transition shadow-lg shadow-amber-500/20 disabled:shadow-none">
+                    Mulai Transmisi Sinyal
+                </button>
+            </div>
+        </section>
+
+        <!-- TAHAP 2: Proses Transmisi Sinyal Morse -->
+        <section id="view-transmit" class="hidden flex-col items-center justify-center py-8 space-y-8 text-center">
+            <div class="relative flex items-center justify-center">
+                <!-- Lingkaran Lampu Indikator Visual -->
+                <div id="signal-lamp" class="signal-lamp w-32 h-32 rounded-full bg-slate-800 border-4 border-slate-700"></div>
+            </div>
+
+            <div class="space-y-2 w-full">
+                <p id="transmit-status" class="text-lg font-semibold text-white animate-pulse">Bersiap...</p>
+                <p class="text-xs text-slate-400">Fokus pada kilatan cahaya dan catat polanya.</p>
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-800 rounded-full h-2 mt-4 overflow-hidden">
+                    <div id="transmit-progress" class="bg-amber-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAHAP 3: Halaman Tebak Jawaban -->
+        <section id="view-answer" class="hidden space-y-5">
+            <div class="text-center space-y-1">
+                <h2 class="text-xl font-bold text-white">Transmisi Selesai!</h2>
+                <p class="text-sm text-slate-400">Ketikkan arti pesan sandi Morse yang baru saja Anda lihat.</p>
+            </div>
+
+            <form id="form-answer" class="space-y-4">
+                <div>
+                    <label for="input-answer" class="sr-only">Jawaban Anda</label>
+                    <input 
+                        type="text" 
+                        id="input-answer" 
+                        autocomplete="off"
+                        placeholder="Masukkan kata/kalimat di sini..." 
+                        required
+                        class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent text-center font-semibold tracking-wider uppercase"
+                    >
+                </div>
+                <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-bold transition shadow-lg shadow-amber-500/20">
+                    Kirim Jawaban
+                </button>
+            </form>
+        </section>
+
+        <!-- TAHAP 4A: Hasil Menang (Terkunci Permanen) -->
+        <section id="view-win" class="hidden text-center space-y-5 py-4">
+            <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-4xl shadow-lg shadow-emerald-500/10">
+                🎉
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-extrabold text-emerald-400">Selamat! Jawaban Anda Benar!</h2>
+                <p class="text-sm text-slate-300">Anda telah berhasil memecahkan tantangan sandi Morse ini dengan tepat.</p>
+            </div>
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
+                Status sesi telah dikunci. Anda sudah menyelesaikan tantangan ini.
+            </div>
+        </section>
+
+        <!-- TAHAP 4B: Hasil Gagal (Terkunci Permanen + Tombol WA) -->
+        <section id="view-fail" class="hidden text-center space-y-5 py-4">
+            <div class="w-20 h-20 mx-auto rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-4xl shadow-lg shadow-rose-500/10">
+                🔒
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-extrabold text-rose-400">Jawaban Belum Tepat</h2>
+                <p class="text-sm text-slate-300">Maaf, jawaban Anda belum sesuai dengan pesan rahasia. Sesi ini telah dikunci dan tidak dapat diulang secara otomatis.</p>
+            </div>
+            <a id="btn-wa-retry" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+                <!-- Ikon WhatsApp SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.625.846 5.059 2.284 7.033l-1.494 5.459 5.588-1.465c1.908 1.258 4.19 1.973 6.622 1.973 6.627 0 12-5.373 12-12s-5.373-12-12-12z"/>
+                </svg>
+                Minta Kesempatan Mengulang via WhatsApp
+            </a>
+        </section>
+
+    </main>
+
+    <!-- Catatan kaki kecil -->
+    <footer class="mt-6 text-center text-xs text-slate-600">
+        Gunakan kecerahan layar maksimal jika perangkat tidak mendukung senter kamera.
+    </footer>
+
+    <script>
+        /**
+         * =====================================================================
+         * KONFIGURASI UTAMA (Silakan ubah sesuai kebutuhan Anda)
+         * =====================================================================
+         */
+        const PESAN_MORSE = "HALO";           // Pesan rahasia yang akan dipancarkan (Huruf A-Z, Angka 0-9, dan Spasi)
+        const NOMOR_WA = "6281234567890";     // Nomor WhatsApp admin/panitia (format internasional tanpa +)
+        const KECEPATAN_UNIT_MS = 250;        // Durasi 1 unit/titik (dot) dalam milidetik (rekomendasi: 200-350ms)
+
+        /**
+         * CATATAN UNTUK PEMILIK WEB (CARA RESET SAAT UJI COBA):
+         * Jika Anda sudah mencoba web ini dan halaman terkunci (anti-refresh),
+         * buka Console Browser (tekan F12 -> tab Console), lalu ketik:
+         *    localStorage.clear(); sessionStorage.clear(); location.reload();
+         */
+
+        // Kunci penyimpanan permanen
+        const STORAGE_KEY = 'morse_challenge_status';
+
+        // Kamus Sandi Morse Internasional
+        const MORSE_CODE = {
+            'A': '.-',   'B': '-...', 'C': '-.-.', 'D': '-..',  'E': '.',    'F': '..-.',
+            'G': '--.',  'H': '....', 'I': '..',   'J': '.---', 'K': '-.-',  'L': '.-..',
+            'M': '--',   'N': '-.',   'O': '---',  'P': '.--.', 'Q': '--.-', 'R': '.-.',
+            'S': '...',  'T': '-',    'U': '..-',  'V': '...-', 'W': '.--',  'X': '-..-',
+            'Y': '-.--', 'Z': '--..',
+            '0': '-----','1': '.----','2': '..---','3': '...--','4': '....-','5': '.....',
+            '6': '-....','7': '--...','8': '---..','9': '----.'
+        };
+
+        // Variabel State Aplikasi
+        let videoTrack = null;
+        let isTorchSupported = false;
+
+        // Elemen DOM
+        const viewSetup = document.getElementById('view-setup');
+        const viewTransmit = document.getElementById('view-transmit');
+        const viewAnswer = document.getElementById('view-answer');
+        const viewWin = document.getElementById('view-win');
+        const viewFail = document.getElementById('view-fail');
+
+        const btnPermission = document.getElementById('btn-permission');
+        const btnStart = document.getElementById('btn-start');
+        const permissionStatus = document.getElementById('permission-status');
+        const statusIcon = document.getElementById('status-icon');
+        const statusText = document.getElementById('status-text');
+
+        const signalLamp = document.getElementById('signal-lamp');
+        const screenFlashOverlay = document.getElementById('screen-flash-overlay');
+        const transmitStatus = document.getElementById('transmit-status');
+        const transmitProgress = document.getElementById('transmit-progress');
+
+        const formAnswer = document.getElementById('form-answer');
+        const inputAnswer = document.getElementById('input-answer');
+        const btnWaRetry = document.getElementById('btn-wa-retry');
+
+        // Helper: Fungsi delay (Promise)
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        // Helper: Menampilkan salah satu section/view saja
+        function showView(viewElement) {
+            [viewSetup, viewTransmit, viewAnswer, viewWin, viewFail].forEach(el => {
+                el.classList.add('hidden');
+            });
+            viewElement.classList.remove('hidden');
+            if (viewElement === viewTransmit) {
+                viewElement.classList.add('flex');
+            }
+        }
+
+        // Helper: Mengatur tautan WhatsApp pada tombol mengulang
+        function setupWhatsAppLink() {
+            const pesanWA = encodeURIComponent(
+                `Halo Admin, saya telah gagal menjawab tantangan Sandi Morse dan halaman saya sudah terkunci. Mohon izin untuk mendapatkan kesempatan mengulang.`
+            );
+            btnWaRetry.href = `https://wa.me/${NOMOR_WA}?text=${pesanWA}`;
+        }
+
+        // 1. Cek Status Kunci Permanen (Anti-Refresh) saat halaman dimuat
+        function checkLockStatus() {
+            const status = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+            if (status === 'selesai_menang') {
+                showView(viewWin);
+                return true;
+            } else if (status === 'selesai_gagal') {
+                setupWhatsAppLink();
+                showView(viewFail);
+                return true;
+            }
+            return false;
+        }
+
+        // Simpan status kunci permanen
+        function lockChallenge(status) {
+            localStorage.setItem(STORAGE_KEY, status);
+            sessionStorage.setItem(STORAGE_KEY, status);
+        }
+
+        // 2. Logika Permintaan Izin Senter (Kamera Belakang)
+        btnPermission.addEventListener('click', async () => {
+            btnPermission.disabled = true;
+            btnPermission.textContent = "Memeriksa perangkat...";
+            permissionStatus.classList.remove('hidden');
+
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Browser tidak mendukung API Kamera.");
+                }
+
+                // Meminta akses kamera belakang
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+
+                videoTrack = stream.getVideoTracks()[0];
+                const capabilities = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
+
+                if (capabilities.torch) {
+                    isTorchSupported = true;
+                    setStatusUI('success', '✅', 'Berhasil terhubung ke senter kamera belakang!');
+                } else {
+                    isTorchSupported = false;
+                    // Lepaskan kamera jika senter tidak didukung
+                    videoTrack.stop();
+                    videoTrack = null;
+                    setStatusUI('warning', '💡', 'Perangkat tidak mendukung senter kamera. Menggunakan mode cadangan (Layar Berkedip Penuh).');
+                }
+            } catch (err) {
+                isTorchSupported = false;
+                setStatusUI('warning', '💡', 'Akses senter tidak tersedia/ditolak. Menggunakan mode cadangan (Layar Berkedip Penuh).');
+            } finally {
+                // Aktifkan tombol Mulai baik menggunakan senter maupun mode layar berkedip
+                btnPermission.textContent = "Izin Diperiksa";
+                btnStart.disabled = false;
+            }
+        });
+
+        function setStatusUI(type, icon, message) {
+            statusIcon.textContent = icon;
+            statusText.textContent = message;
+            permissionStatus.className = "rounded-xl p-3.5 text-sm font-medium border flex items-start gap-3";
+            if (type === 'success') {
+                permissionStatus.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+            } else {
+                permissionStatus.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-300');
+            }
+        }
+
+        // Kontrol Nyala/Mati Cahaya (Senter + Layar + Indikator UI)
+        async function setLight(isOn) {
+            // Update Lampu Visual di Tengah Layar
+            if (isOn) {
+                signalLamp.classList.add('active');
+            } else {
+                signalLamp.classList.remove('active');
+            }
+
+            // Update Senter Kamera jika didukung
+            if (isTorchSupported && videoTrack) {
+                try {
+                    await videoTrack.applyConstraints({
+                        advanced: [{ torch: isOn }]
+                    });
+                } catch (e) {
+                    console.warn("Gagal mengontrol senter:", e);
+                }
+            }
+
+            // Update Layar Berkedip jika mode fallback
+            if (!isTorchSupported) {
+                if (isOn) {
+                    screenFlashOverlay.classList.remove('flash-off');
+                    screenFlashOverlay.classList.add('flash-on');
+                } else {
+                    screenFlashOverlay.classList.remove('flash-on');
+                    screenFlashOverlay.classList.add('flash-off');
+                }
+            }
+        }
+
+        // 3. Membangun urutan waktu (timing sequence) dari PESAN_MORSE
+        function buildMorseSequence(text) {
+            const cleanText = text.toUpperCase().trim();
+            const sequence = []; // Array berisi objek { state: true/false, duration: ms }
+
+            for (let i = 0; i < cleanText.length; i++) {
+                const char = cleanText[i];
+
+                if (char === ' ') {
+                    // Jeda antar kata = 7 unit (dikurangi jeda antar huruf sebelumnya jika ada)
+                    sequence.push({ state: false, duration: KECEPATAN_UNIT_MS * 4 });
+                    continue;
+                }
+
+                const code = MORSE_CODE[char];
+                if (!code) continue;
+
+                for (let j = 0; j < code.length; j++) {
+                    const symbol = code[j];
+                    // Titik (.) = 1 unit, Garis (-) = 3 unit
+                    const onDuration = symbol === '.' ? KECEPATAN_UNIT_MS : KECEPATAN_UNIT_MS * 3;
+                    sequence.push({ state: true, duration: onDuration });
+
+                    // Jeda antar simbol dalam 1 huruf = 1 unit
+                    if (j < code.length - 1) {
+                        sequence.push({ state: false, duration: KECEPATAN_UNIT_MS });
+                    }
+                }
+
+                // Jeda antar huruf = 3 unit
+                if (i < cleanText.length - 1 && cleanText[i + 1] !== ' ') {
+                    sequence.push({ state: false, duration: KECEPATAN_UNIT_MS * 3 });
+                }
+            }
+            return sequence;
+        }
+
+        // 4. Eksekusi Transmisi Sinyal Morse
+        btnStart.addEventListener('click', async () => {
+            showView(viewTransmit);
+            if (!isTorchSupported) {
+                screenFlashOverlay.classList.remove('hidden');
+            }
+
+            // Hitung mundur singkat agar peserta bersiap
+            for (let c = 3; c >= 1; c--) {
+                transmitStatus.textContent = `Sinyal dimulai dalam ${c}...`;
+                await sleep(1000);
+            }
+
+            transmitStatus.textContent = "Mengirim sinyal...";
+            const sequence = buildMorseSequence(PESAN_MORSE);
+            const totalDuration = sequence.reduce((sum, item) => sum + item.duration, 0);
+            let elapsed = 0;
+
+            for (const step of sequence) {
+                await setLight(step.state);
+                await sleep(step.duration);
+                elapsed += step.duration;
+                const percent = Math.min(100, Math.round((elapsed / totalDuration) * 100));
+                transmitProgress.style.width = `${percent}%`;
+            }
+
+            // Pastikan lampu dan senter mati setelah selesai
+            await setLight(false);
+            if (videoTrack) {
+                videoTrack.stop();
+                videoTrack = null;
+            }
+            screenFlashOverlay.classList.add('hidden');
+
+            // Langsung arahkan ke halaman tebak jawaban
+            showView(viewAnswer);
+            inputAnswer.focus();
+        });
+
+        // 5. Validasi Jawaban Peserta
+        formAnswer.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userAnswer = inputAnswer.value.trim().replace(/\s+/g, ' ').toUpperCase();
+            const correctAnswer = PESAN_MORSE.trim().replace(/\s+/g, ' ').toUpperCase();
+
+            if (userAnswer === correctAnswer) {
+                lockChallenge('selesai_menang');
+                showView(viewWin);
+            } else {
+                lockChallenge('selesai_gagal');
+                setupWhatsAppLink();
+                showView(viewFail);
+            }
+        });
+
+        // Inisialisasi saat halaman dimuat
+        checkLockStatus();
+    </script>
+</body>
+</html>
