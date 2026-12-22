@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandi Pengembaraan — Sandi Magi, Kotak 3 & Kimia</title>
+    <!-- Tailwind CSS untuk tata letak responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font JetBrains Mono & Inter untuk kesan berkas catatan rahasia -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        paper: {
+                            DEFAULT: '#f5f2ed',
+                            light: '#faf8f5',
+                            dark: '#e8e3da',
+                        },
+                        ink: {
+                            DEFAULT: '#0a1924',
+                            soft: '#1e2f3d',
+                            muted: '#4a5a68',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Latar belakang kertas gading dengan pola titik-titik halus (dot-grid) */
+        .bg-sketch-paper {
+            background-color: #f5f2ed;
+            background-image: radial-gradient(rgba(10, 25, 36, 0.16) 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+        }
+
+        /* Kartu utama bergaya panel komik / sketsa kertas */
+        .sketch-card {
+            background-color: #faf8f5;
+            border: 3px solid #0a1924;
+            box-shadow: 6px 6px 0px #0a1924;
+        }
+
+        /* Kotak status bergaya catatan tegas */
+        .sketch-box {
+            background-color: #f5f2ed;
+            border: 2px solid #0a1924;
+            box-shadow: 3px 3px 0px #0a1924;
+        }
+
+        /* Lembar kertas catatan bergaris untuk riwayat simbol */
+        .notebook-paper {
+            background-color: #faf8f5;
+            background-image:
+                linear-gradient(to right, transparent 32px, rgba(10, 25, 36, 0.16) 32px, rgba(10, 25, 36, 0.16) 34px, transparent 34px),
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 31px,
+                    rgba(10, 25, 36, 0.12) 31px,
+                    rgba(10, 25, 36, 0.12) 32px
+                );
+            border: 2px solid #0a1924;
+            box-shadow: 3px 3px 0px #0a1924;
+        }
+
+        /* Tombol utama tinta pekat dengan bayangan keras offset */
+        .sketch-btn-primary {
+            background-color: #0a1924;
+            color: #faf8f5;
+            border: 2px solid #0a1924;
+            box-shadow: 4px 4px 0px #4a5a68;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .sketch-btn-primary:hover:not(:disabled) {
+            background-color: #162a3a;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #0a1924;
+        }
+        .sketch-btn-primary:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #0a1924;
+        }
+
+        /* Tombol pilihan sandi */
+        .cipher-tab {
+            background-color: #f5f2ed;
+            color: #0a1924;
+            border: 2px solid #0a1924;
+            box-shadow: 2px 2px 0px #0a1924;
+            transition: transform 0.08s ease, background-color 0.08s ease, color 0.08s ease;
+        }
+        .cipher-tab:hover {
+            background-color: #e8e3da;
+        }
+        .cipher-tab.active {
+            background-color: #0a1924;
+            color: #faf8f5;
+            box-shadow: 2px 2px 0px #4a5a68;
+        }
+
+        /* Bilah progres bergaya arsir miring tinta */
+        .hatch-fill {
+            background-color: #0a1924;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                #0a1924,
+                #0a1924 6px,
+                #2a3e4f 6px,
+                #2a3e4f 10px
+            );
+        }
+
+        /* Bingkai gambar bergaya panel sketsa komik */
+        .sketch-frame {
+            background-color: #faf8f5;
+            border: 2.5px solid #0a1924;
+            box-shadow: 4px 4px 0px #0a1924;
+        }
+    </style>
+</head>
+<body class="bg-sketch-paper text-ink min-h-screen flex flex-col justify-center items-center p-4 font-sans selection:bg-ink selection:text-paper-light">
+
+    <!-- Container Utama -->
+    <main class="relative z-10 w-full max-w-lg sketch-card rounded-2xl p-5 sm:p-8">
+
+        <!-- Header Status Misi -->
+        <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-dashed border-ink/40">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex rounded-full h-3 w-3 bg-ink"></span>
+                <span class="font-mono text-xs font-bold tracking-widest text-ink uppercase">MENUJU POS // 2</span>
+            </div>
+            <span id="status-badge" class="font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink uppercase">
+                STANDBY
+            </span>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 1: PERSIAPAN SOAL GAMBAR            -->
+        <!-- ========================================= -->
+        <section id="screen-intro" class="space-y-6">
+            <div class="text-center space-y-3">
+                <div class="mx-auto w-16 h-16 rounded-xl sketch-box flex items-center justify-center text-ink">
+                    <!-- Ikon Lembar Gambar / Sandi SVG -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                </div>
+                <h1 id="intro-soal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink uppercase">Soal Ragam Sandi</h1>
+                <p class="text-sm text-ink-muted leading-relaxed">
+                    Siapkan alat tulis dan kertas catatan Anda. Tekan tombol mulai untuk membuka gambar sandi pos dari tautan yang telah disiapkan panitia, lalu uraikan petunjuk lokasi pos berikutnya.
+                </p>
+            </div>
+
+            <!-- Box Catatan / Petunjuk Singkat -->
+            <div class="sketch-box rounded-xl p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-ink-muted">Catatan Pos</span>
+                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-ink bg-paper-light text-ink uppercase">
+                        GAMBAR HREF
+                    </span>
+                </div>
+                <p id="intro-soal-hint" class="text-xs text-ink leading-relaxed">
+                    Perhatikan setiap simbol, garis, atau kode pada gambar. Anda dapat memperbesar gambar bila terdapat detail kecil.
+                </p>
+                <p class="text-[11px] font-mono text-ink-muted pt-1 border-t border-dashed border-ink/30 truncate">
+                    Sumber: <span id="intro-href-preview">-</span>
+                </p>
+            </div>
+
+            <!-- Tombol Mulai -->
+            <div class="pt-1">
+                <button id="btn-start" type="button" onclick="openQuestionSheet()" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Mulai Buka Gambar Soal</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-[11px] font-mono text-center text-ink-muted">
+                *Tidak perlu mengetik jawaban di layar. Catat hasil terjemahan Anda pada lembar misi.
+            </p>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 2: LEMBAR SOAL GAMBAR & SELESAI     -->
+        <!-- ========================================= -->
+        <section id="screen-play" class="hidden space-y-5">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h2 id="play-soal-title" class="text-base sm:text-lg font-extrabold text-ink uppercase tracking-wide">Soal Ragam Sandi</h2>
+                    <p id="play-soal-hint" class="text-[11px] font-mono text-ink-muted leading-snug mt-0.5">
+                        Amati detail gambar soal di bawah ini
+                    </p>
+                </div>
+                <button id="btn-open-zoom" type="button" onclick="openZoomModal()" class="sketch-box bg-paper-light hover:bg-paper-dark px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold text-ink uppercase flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors" title="Perbesar gambar">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        <line x1="11" y1="8" x2="11" y2="14" />
+                        <line x1="8" y1="11" x2="14" y2="11" />
+                    </svg>
+                    <span>Perbesar</span>
+                </button>
+            </div>
+
+            <!-- Bingkai Gambar Soal dari Link (href) -->
+            <div class="sketch-frame rounded-xl p-3 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-ink-muted border-b border-dashed border-ink/25 pb-2">
+                    <span>LEMBAR SOAL VISUAL</span>
+                    <span id="image-load-status">MEMUAT...</span>
+                </div>
+
+                <!-- Area Tampilan Gambar -->
+                <div id="image-stage" class="relative min-h-[220px] max-h-[380px] rounded-lg bg-paper flex items-center justify-center overflow-hidden border border-ink/20">
+                    <!-- Placeholder Loading -->
+                    <div id="image-loading-box" class="p-6 text-center space-y-2">
+                        <div class="mx-auto w-8 h-8 rounded-full border-2 border-ink border-t-transparent animate-spin"></div>
+                        <p class="font-mono text-xs font-bold text-ink-muted">Memuat gambar soal dari tautan...</p>
+                    </div>
+
+                    <!-- Gambar Utama dari href -->
+                    <img
+                        id="soal-image-el"
+                        src=""
+                        alt="Gambar Soal Sandi Pos"
+                        onclick="openZoomModal()"
+                        class="hidden max-h-[360px] w-auto max-w-full object-contain cursor-zoom-in select-none"
+                    />
+
+                    <!-- Fallback Jika Link Kosong atau Gambar Gagal Dimuat -->
+                    <div id="image-error-box" class="hidden p-6 text-center space-y-3 max-w-sm">
+                        <div class="mx-auto w-12 h-12 rounded-xl border-2 border-ink bg-paper-light flex items-center justify-center text-ink font-mono font-extrabold text-lg">
+                            !
+                        </div>
+                        <div class="space-y-1">
+                            <p class="font-mono text-xs font-extrabold uppercase text-ink">Gambar Soal Belum Tersedia / Gagal Dimuat</p>
+                            <p id="image-error-detail" class="text-xs text-ink-muted leading-relaxed">
+                                Periksa nilai <span class="font-mono font-bold text-ink">QUESTION_IMAGE_HREF</span> di dalam skrip atau parameter <span class="font-mono font-bold text-ink">?img=</span>.
+                            </p>
+                        </div>
+                        <button type="button" onclick="loadQuestionImage(true)" class="sketch-box bg-paper-light hover:bg-paper-dark px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold text-ink uppercase cursor-pointer">
+                            Coba Muat Ulang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Baris Informasi Tautan & Aksi Cepat -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono text-ink-muted">
+                    <span class="truncate max-w-[210px] sm:max-w-[260px]" title="Tautan gambar soal">
+                        href: <span id="active-href-label" class="font-semibold text-ink">-</span>
+                    </span>
+                    <button type="button" onclick="openZoomModal()" class="underline font-bold text-ink hover:opacity-75 cursor-pointer">
+                        Klik gambar untuk zoom
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bilah Status Lembar Soal -->
+            <div class="space-y-1.5">
+                <div class="w-full bg-paper rounded-md h-4 overflow-hidden border-2 border-ink p-0.5">
+                    <div id="progress-bar" class="hatch-fill h-full w-full rounded-sm"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono font-bold text-ink">
+                    <span id="progress-text">Lembar gambar soal terbuka</span>
+                    <span>SIAP DIBACA</span>
+                </div>
+            </div>
+
+            <!-- ========================================= -->
+            <!-- PANEL AKHIR / SELESAI (MINTA ULANG WHATSAPP)-->
+            <!-- ========================================= -->
+            <div id="result-panel" class="pt-4 border-t-2 border-dashed border-ink/40 space-y-4 text-center">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border-2 border-ink bg-ink text-paper-light text-xs font-mono font-bold uppercase">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Selesai Membaca / Butuh Bantuan?</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">
+                        Setelah mencatat dan memecahkan sandi pada gambar, silakan menuju lokasi pos yang dimaksud. Jika gagal membaca atau ingin meminta pengulangan soal, hubungi panitia melalui WhatsApp.
+                    </p>
+                </div>
+
+                <!-- Tombol Utama Minta Ulang via WhatsApp -->
+                <a id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path d="M20.52 3.48A11.82 11.82 0 0012.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.9 11.9 0 005.82 1.49h.01c6.58 0 11.95-5.37 11.95-11.96 0-3.19-1.24-6.19-3.5-8.41zM12.07 21.8h-.01a9.86 9.86 0 01-5.02-1.37l-.36-.21-3.7.97.99-3.61-.24-.37a9.85 9.85 0 01-1.51-5.25c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.9 6.99c0 5.45-4.44 9.84-9.93 9.84zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01s-.52.07-.79.37c-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                    </svg>
+                    <span>Minta Ulang via WhatsApp</span>
+                </a>
+
+                <p class="text-[11px] font-mono text-ink-muted">
+                    Klik tombol di atas untuk mengirim pesan ke nomor WhatsApp panitia.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================= -->
+    <!-- MODAL ZOOM / PERBESAR GAMBAR SOAL         -->
+    <!-- ========================================= -->
+    <div id="zoom-modal" class="hidden fixed inset-0 z-50 bg-ink/85 backdrop-blur-[1px] flex flex-col justify-between p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Perbesar Gambar Soal">
+        <!-- Header Modal -->
+        <div class="w-full max-w-4xl mx-auto flex items-center justify-between gap-2 bg-paper-light text-ink border-2 border-ink rounded-xl px-4 py-2.5 shadow-[4px_4px_0px_#0a1924]">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono text-xs font-extrabold uppercase truncate" id="zoom-modal-title">Perbesar Gambar Soal</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="adjustZoom(-0.25)" class="sketch-box bg-paper hover:bg-paper-dark w-8 h-8 rounded-lg font-mono text-sm font-extrabold flex items-center justify-center cursor-pointer" title="Perkecil">
+                    −
+                </button>
+                <span id="zoom-level-label" class="font-mono text-xs font-bold min-w-[46px] text-center">100%</span>
+                <button type="button" onclick="adjustZoom(0.25)" class="sketch-box bg-paper hover:bg-paper-dark w-8 h-8 rounded-lg font-mono text-sm font-extrabold flex items-center justify-center cursor-pointer" title="Perbesar">
+                    +
+                </button>
+                <button type="button" onclick="resetZoom()" class="sketch-box bg-paper hover:bg-paper-dark px-2.5 h-8 rounded-lg font-mono text-[11px] font-bold uppercase cursor-pointer" title="Reset Zoom">
+                    Reset
+                </button>
+                <button type="button" onclick="closeZoomModal()" class="sketch-btn-primary px-3 h-8 rounded-lg font-mono text-xs font-bold uppercase cursor-pointer">
+                    Tutup ✕
+                </button>
+            </div>
+        </div>
+
+        <!-- Area Gambar Diperbesar -->
+        <div id="zoom-scroll-area" class="flex-1 w-full max-w-4xl mx-auto my-3 bg-paper-light border-3 border-ink rounded-xl shadow-[6px_6px_0px_#0a1924] overflow-auto flex items-center justify-center p-4">
+            <img
+                id="zoom-image-el"
+                src=""
+                alt="Gambar Soal Diperbesar"
+                class="max-w-full max-h-full object-contain transition-transform duration-150 origin-center select-none"
+            />
+        </div>
+
+        <!-- Footer Modal -->
+        <div class="w-full max-w-4xl mx-auto text-center">
+            <p class="inline-block font-mono text-[11px] font-bold text-paper-light bg-ink/80 px-3 py-1 rounded-lg">
+                Gunakan tombol + / − atau gulir layar untuk memeriksa detail sandi kecil
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+         * KONFIGURASI SOAL GAMBAR POS (SILAKAN EDIT BAGIAN INI SESUAI KEBUTUHAN)
+         * ===================================================================== */
+
+        // 1. Link / URL gambar soal sandi (dapat diganti langsung di sini atau via parameter ?img=...)
+        const QUESTION_IMAGE_HREF = "https://placehold.co/800x600/faf8f5/0a1924?text=MASUKKAN+LINK+GAMBAR+SOAL+POS";
+
+        // 2. Judul soal pos yang tampil di layar
+        const SOAL_TITLE = "Soal Ragam sandi";
+
+        // 3. Petunjuk / catatan singkat bagi peserta
+        const SOAL_HINT = "Perhatikan bentuk simbol, garis, atau kode pada gambar lalu catat hasilnya.";
+
+        // 4. Nomor WhatsApp panitia (gunakan kode negara tanpa tanda '+')
+        const WA_NUMBER = "6283878085393";
+
+        // 5. Pesan otomatis saat peserta meminta pengulangan via WhatsApp
+        const WA_MESSAGE_TEXT = "Halo kak, kami gagal membaca soal Ragam Sandi pos dan ingin meminta ulang.";
+
+        /* =====================================================================
+         * VARIABEL STATE & ELEMEN DOM
+         * ===================================================================== */
+        let resolvedImageHref = "";
+        let currentZoom = 1;
+        let isImageLoaded = false;
+
+        const screens = {
+            intro: document.getElementById('screen-intro'),
+            play: document.getElementById('screen-play')
+        };
+
+        const statusBadge = document.getElementById('status-badge');
+        const soalImgEl = document.getElementById('soal-image-el');
+        const zoomImgEl = document.getElementById('zoom-image-el');
+        const loadingBox = document.getElementById('image-loading-box');
+        const errorBox = document.getElementById('image-error-box');
+        const errorDetail = document.getElementById('image-error-detail');
+        const loadStatusEl = document.getElementById('image-load-status');
+        const zoomModal = document.getElementById('zoom-modal');
+        const zoomLevelLabel = document.getElementById('zoom-level-label');
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(el => el.classList.add('hidden'));
+            screens[screenName].classList.remove('hidden');
+        }
+
+        // Mengambil URL gambar dari parameter ?img= jika ada, atau memakai QUESTION_IMAGE_HREF
+        function resolveQuestionHref() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const queryImg = params.get('img');
+                if (queryImg && queryImg.trim() !== "") {
+                    return queryImg.trim();
+                }
+            } catch (err) {
+                // Abaikan jika URLSearchParams tidak tersedia
+            }
+            return (QUESTION_IMAGE_HREF || "").trim();
+        }
+
+        // Sinkronisasi atribut href pada elemen <link id="soal-gambar-link"> dan teks label
+        function syncConfigToDOM() {
+            resolvedImageHref = resolveQuestionHref();
+
+            const preloadLink = document.getElementById('soal-gambar-link');
+            if (preloadLink) {
+                preloadLink.href = resolvedImageHref;
+            }
+
+            document.getElementById('intro-soal-title').textContent = SOAL_TITLE || "Soal Gambar Pos";
+            document.getElementById('play-soal-title').textContent = SOAL_TITLE || "Soal Gambar Pos";
+            document.getElementById('zoom-modal-title').textContent = `${SOAL_TITLE || "Soal Gambar Pos"} — Mode Perbesar`;
+
+            document.getElementById('intro-soal-hint').textContent = SOAL_HINT || "Perhatikan detail gambar soal dengan saksama.";
+            document.getElementById('play-soal-hint').textContent = SOAL_HINT || "Perhatikan detail gambar soal dengan saksama.";
+
+            const displayHref = resolvedImageHref || "(belum diisi)";
+            document.getElementById('intro-href-preview').textContent = displayHref;
+            document.getElementById('active-href-label').textContent = displayHref;
+
+            // Siapkan tautan WhatsApp otomatis
+            const waBtn = document.getElementById('btn-whatsapp');
+            const encodedMsg = encodeURIComponent(WA_MESSAGE_TEXT);
+            waBtn.href = `https://wa.me/${WA_NUMBER}?text=${encodedMsg}`;
+        }
+
+        /* =====================================================================
+         * PEMUATAN & PENANGANAN GAMBAR SOAL DARI HREF
+         * ===================================================================== */
+        function loadQuestionImage(forceReload = false) {
+            const targetHref = resolveQuestionHref();
+            resolvedImageHref = targetHref;
+
+            const preloadLink = document.getElementById('soal-gambar-link');
+            if (preloadLink) {
+                preloadLink.href = targetHref;
+            }
+            document.getElementById('active-href-label').textContent = targetHref || "(belum diisi)";
+
+            if (!targetHref) {
+                isImageLoaded = false;
+                loadingBox.classList.add('hidden');
+                soalImgEl.classList.add('hidden');
+                errorBox.classList.remove('hidden');
+                loadStatusEl.textContent = "LINK KOSONG";
+                errorDetail.innerHTML = `Link gambar <span class="font-mono font-bold text-ink">QUESTION_IMAGE_HREF</span> masih kosong. Isi URL gambar pada skrip atau gunakan <span class="font-mono font-bold text-ink">?img=URL_GAMBAR</span>.`;
+                return;
+            }
+
+            isImageLoaded = false;
+            loadingBox.classList.remove('hidden');
+            soalImgEl.classList.add('hidden');
+            errorBox.classList.add('hidden');
+            loadStatusEl.textContent = "MEMUAT...";
+
+            soalImgEl.onload = function () {
+                isImageLoaded = true;
+                loadingBox.classList.add('hidden');
+                errorBox.classList.add('hidden');
+                soalImgEl.classList.remove('hidden');
+                zoomImgEl.src = soalImgEl.currentSrc || soalImgEl.src;
+                loadStatusEl.textContent = "TERMUAT";
+                document.getElementById('progress-text').textContent = "Gambar soal siap dibaca & dicatat";
+            };
+
+            soalImgEl.onerror = function () {
+                isImageLoaded = false;
+                loadingBox.classList.add('hidden');
+                soalImgEl.classList.add('hidden');
+                errorBox.classList.remove('hidden');
+                loadStatusEl.textContent = "GAGAL MUAT";
+                document.getElementById('progress-text').textContent = "Gambar gagal dimuat dari tautan";
+                errorDetail.innerHTML = `Tidak dapat memuat gambar dari <span class="font-mono font-bold text-ink break-all">${escapeHtml(targetHref)}</span>. Pastikan URL gambar valid, dapat diakses publik, dan tidak terblokir.`;
+            };
+
+            const finalSrc = forceReload
+                ? `${targetHref}${targetHref.includes('?') ? '&' : '?'}v=${Date.now()}`
+                : targetHref;
+
+            soalImgEl.src = finalSrc;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* =====================================================================
+         * ALUR LAYAR UTAMA & MODAL ZOOM GAMBAR
+         * ===================================================================== */
+        function openQuestionSheet() {
+            syncConfigToDOM();
+            showScreen('play');
+            statusBadge.textContent = "AKTIF";
+            statusBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-ink text-paper-light uppercase";
+            loadQuestionImage(false);
+        }
+
+        function openZoomModal() {
+            if (!isImageLoaded && !soalImgEl.src) return;
+            zoomImgEl.src = soalImgEl.currentSrc || soalImgEl.src || resolvedImageHref;
+            resetZoom();
+            zoomModal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeZoomModal() {
+            zoomModal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function applyZoomTransform() {
+            zoomImgEl.style.transform = `scale(${currentZoom})`;
+            zoomLevelLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+
+        function adjustZoom(delta) {
+            currentZoom = Math.min(3.5, Math.max(0.5, Number((currentZoom + delta).toFixed(2))));
+            applyZoomTransform();
+        }
+
+        function resetZoom() {
+            currentZoom = 1;
+            applyZoomTransform();
+            const scrollArea = document.getElementById('zoom-scroll-area');
+            if (scrollArea) {
+                scrollArea.scrollTop = 0;
+                scrollArea.scrollLeft = 0;
+            }
+        }
+
+        // Tutup modal zoom dengan tombol Escape
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !zoomModal.classList.contains('hidden')) {
+                closeZoomModal();
+            }
+        });
+
+        // Inisialisasi konfigurasi saat halaman pertama kali dibuka
+        syncConfigToDOM();
+    </script>
+</body>
+</html>
