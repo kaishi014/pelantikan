@@ -1,18 +1,17 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">a
-    <title>Misi Sandi Morse - Lokasi Pos</title>
-    <!-- Tailwind CSS untuk styling modern dan responsif -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandi Morse Cahaya - Misi Pengembaraan</title>
+    <!-- Tailwind CSS untuk layout responsif -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font modern & monospace ala terminal spionase -->
+    <!-- Font JetBrains Mono & Inter untuk kesan berkas catatan rahasia -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -20,11 +19,15 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        spy: {
-                            900: '#090b10',
-                            800: '#11151f',
-                            700: '#1c2233',
-                            accent: '#10b981',
+                        paper: {
+                            DEFAULT: '#f5f2ed',
+                            light: '#faf8f5',
+                            dark: '#e8e3da',
+                        },
+                        ink: {
+                            DEFAULT: '#0a1924',
+                            soft: '#1e2f3d',
+                            muted: '#4a5a68',
                         }
                     }
                 }
@@ -32,37 +35,120 @@
         }
     </script>
     <style>
-        /* Transisi kilatan layar penuh agar sangat responsif dan kontras */
+        /* Latar belakang kertas sketsa putih gading dengan tekstur titik-titik (dot-grid) tipis */
+        .bg-sketch-paper {
+            background-color: #f5f2ed;
+            background-image: radial-gradient(rgba(10, 25, 36, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Overlay kilatan layar penuh kontras tinggi (Kertas Terang vs Tinta Gelap) */
         #flash-overlay {
+            background-color: transparent;
             transition: background-color 0.04s linear;
         }
-        .morse-active {
-            background-color: #ffffff !important;
-            box-shadow: 0 0 80px rgba(255, 255, 255, 0.95), inset 0 0 40px rgba(255, 255, 255, 0.8);
+        #flash-overlay.flash-dark {
+            background-color: #0a1924 !important;
         }
-        .glow-accent {
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
+        #flash-overlay.flash-light {
+            background-color: #faf8f5 !important;
+        }
+
+        /* Kartu utama bergaya panel komik / sketsa kertas */
+        .sketch-card {
+            background-color: #faf8f5;
+            border: 3px solid #0a1924;
+            box-shadow: 6px 6px 0px #0a1924;
+        }
+
+        /* Kotak status bergaya catatan arsir halus */
+        .sketch-box {
+            background-color: #f5f2ed;
+            border: 2px solid #0a1924;
+            box-shadow: 3px 3px 0px #0a1924;
+        }
+
+        /* Tombol utama tinta pekat dengan bayangan keras offset */
+        .sketch-btn-primary {
+            background-color: #0a1924;
+            color: #faf8f5;
+            border: 2px solid #0a1924;
+            box-shadow: 4px 4px 0px #4a5a68;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .sketch-btn-primary:hover:not(:disabled) {
+            background-color: #162a3a;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #0a1924;
+        }
+        .sketch-btn-primary:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #0a1924;
+        }
+
+        /* Tombol sekunder kertas putih dengan garis tepi tinta tegas */
+        .sketch-btn-secondary {
+            background-color: #faf8f5;
+            color: #0a1924;
+            border: 2px solid #0a1924;
+            box-shadow: 4px 4px 0px #0a1924;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
+        }
+        .sketch-btn-secondary:hover {
+            background-color: #e8e3da;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #0a1924;
+        }
+        .sketch-btn-secondary:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #0a1924;
+        }
+
+        /* Lingkaran sinyal cahaya bergaya tinta komik */
+        .sketch-circle {
+            background-color: #0a1924;
+            color: #faf8f5;
+            border: 4px solid #0a1924;
+            box-shadow: 5px 5px 0px rgba(10, 25, 36, 0.25);
+            transition: transform 0.05s ease, background-color 0.05s ease, color 0.05s ease;
+        }
+        .sketch-circle.light-on {
+            background-color: #faf8f5 !important;
+            color: #0a1924 !important;
+            transform: scale(1.06);
+            box-shadow: 8px 8px 0px #0a1924;
+        }
+
+        /* Progress bar bergaya arsir miring tinta */
+        .hatch-fill {
+            background-color: #0a1924;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                #0a1924,
+                #0a1924 6px,
+                #2a3e4f 6px,
+                #2a3e4f 10px
+            );
         }
     </style>
 </head>
-<body class="bg-spy-900 text-slate-100 min-h-screen flex flex-col justify-center items-center p-4 font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-75" id="page-body">
+<body class="bg-sketch-paper text-ink min-h-screen flex flex-col justify-center items-center p-4 font-sans selection:bg-ink selection:text-paper-light">
 
-    <!-- Latar Belakang Kilatan Layar Penuh (Fallback / Mode Visual) -->
-    <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-0 bg-spy-900"></div>
+    <!-- Latar Belakang Kilatan Layar Penuh (Fallback Kontras Tinggi) -->
+    <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-0"></div>
 
     <!-- Container Utama -->
-    <main class="relative z-10 w-full max-w-md bg-spy-800/95 backdrop-blur-md border border-slate-700/60 rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <main class="relative z-10 w-full max-w-md sketch-card rounded-2xl p-6 sm:p-8">
         
         <!-- Header Status Misi -->
-        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-700/60">
+        <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-dashed border-ink/40">
             <div class="flex items-center gap-2.5">
                 <span class="relative flex h-3 w-3">
-                    <span id="status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                    <span id="status-dot" class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                    <span id="status-dot" class="inline-flex rounded-full h-3 w-3 bg-ink"></span>
                 </span>
-                <span class="font-mono text-xs font-semibold tracking-widest text-amber-400 uppercase">MISI PENGEMBARAAN</span>
+                <span class="font-mono text-xs font-bold tracking-widest text-ink uppercase">BERKAS MISI // 03</span>
             </div>
-            <span id="hardware-badge" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400">
+            <span id="hardware-badge" class="font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink">
                 STANDBY
             </span>
         </div>
@@ -72,102 +158,129 @@
         <!-- ========================================= -->
         <section id="screen-intro" class="space-y-6">
             <div class="text-center space-y-3">
-                <div class="mx-auto w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                    <!-- Ikon Senter SVG -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <div class="mx-auto w-16 h-16 rounded-xl sketch-box flex items-center justify-center text-ink">
+                    <!-- Ikon Senter / Kilat SVG garis tinta tegas -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                 </div>
-                <h1 class="text-2xl font-bold tracking-tight text-white">Misi Sandi Morse - Lokasi Pos</h1>
-                <p class="text-sm text-slate-400 leading-relaxed">
-                    Perhatikan kedipan cahaya dengan saksama untuk memecahkan petunjuk lokasi pos berikutnya.
+                <h1 class="text-2xl font-extrabold tracking-tight text-ink uppercase">Sandi Morse Cahaya</h1>
+                <p class="text-sm text-ink-muted leading-relaxed">
+                    Siapkan alat tulis dan perhatikan kedipan cahaya dengan saksama untuk memecahkan petunjuk lokasi pos berikutnya.
                 </p>
             </div>
 
-            <!-- Box Status Izin Senter -->
-            <div id="permission-status-box" class="bg-spy-900/70 border border-slate-700/80 rounded-2xl p-4 text-center space-y-1">
-                <p id="permission-status-title" class="text-xs font-mono uppercase tracking-wider text-slate-400">Status Perangkat</p>
-                <p id="permission-status-text" class="text-sm font-medium text-slate-300">Menunggu izin akses senter...</p>
+            <!-- Box Status Perangkat -->
+            <div id="permission-status-box" class="sketch-box rounded-xl p-3.5 text-center space-y-1">
+                <p class="text-[11px] font-mono font-bold uppercase tracking-wider text-ink-muted">Status Perangkat</p>
+                <p id="permission-status-text" class="text-sm font-semibold text-ink">Siap digunakan (izinkan senter atau pakai kilatan layar).</p>
             </div>
 
             <!-- Tombol Aksi Layar Awal -->
-            <div class="space-y-3 pt-2">
-                <button id="btn-permission" onclick="requestTorchPermission()" class="w-full py-3.5 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-white font-semibold text-sm transition flex items-center justify-center gap-2 border border-slate-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <div class="space-y-3.5 pt-1">
+                <button id="btn-permission" onclick="requestTorchPermission()" class="sketch-btn-secondary w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
                     <span>Izinkan Senter</span>
                 </button>
 
-                <button id="btn-start" onclick="startTransmission()" disabled class="w-full py-3.5 px-4 rounded-xl bg-emerald-600/40 text-emerald-100/50 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed">
+                <button id="btn-start" onclick="startTransmission()" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
                     <span>Mulai Transmisi</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
                 </button>
             </div>
-            
-            <p class="text-[11px] text-center text-slate-500">
-                *Jika perangkat tidak mendukung senter (seperti laptop/desktop), sistem otomatis menggunakan kilatan layar putih.
+
+            <p class="text-[11px] font-mono text-center text-ink-muted">
+                *Jika senter tidak tersedia, mode Kilatan Layar Penuh akan aktif otomatis.
             </p>
         </section>
 
         <!-- ========================================= -->
-        <!-- LAYAR 2: PEMUTARAN SANDI MORSE            -->
+        <!-- LAYAR 2: HITUNG MUNDUR (3 - 2 - 1)        -->
         <!-- ========================================= -->
-        <section id="screen-play" class="hidden space-y-6">
-            <div class="text-center space-y-1">
-                <h2 id="play-status-title" class="text-lg font-bold text-white">Bersiap...</h2>
-                <p id="play-status-subtitle" class="text-xs font-mono text-amber-400">Hitung mundur dimulai</p>
+        <section id="screen-countdown" class="hidden space-y-6 text-center py-2">
+            <div class="space-y-1">
+                <h2 class="text-lg font-extrabold text-ink uppercase tracking-wide">Bersiap...</h2>
+                <p class="text-xs font-mono text-ink-muted">Perhatikan senter atau layar perangkat</p>
             </div>
 
-            <!-- Indikator Visual Lampu Besar -->
             <div class="flex flex-col items-center justify-center py-4">
-                <div id="morse-lamp" class="w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-black border-4 border-slate-700 flex items-center justify-center transition-colors duration-75 shadow-inner">
-                    <span id="lamp-label" class="font-mono text-xs tracking-widest text-slate-600 uppercase">MATI</span>
+                <div class="w-44 h-44 rounded-full sketch-box bg-paper-light flex items-center justify-center border-4 border-ink">
+                    <span id="countdown-number" class="font-mono text-7xl font-extrabold text-ink">3</span>
                 </div>
             </div>
 
-            <!-- Bar Progres -->
-            <div class="space-y-2">
-                <div class="w-full bg-spy-900 rounded-full h-2 overflow-hidden border border-slate-700/70">
-                    <div id="progress-bar" class="bg-amber-500 h-full w-0 transition-all duration-150"></div>
-                </div>
-                <div class="flex justify-between text-[11px] font-mono text-slate-400">
-                    <span id="progress-text">Menyiapkan...</span>
-                    <span id="progress-percent">0%</span>
-                </div>
-            </div>
+            <button onclick="stopTransmission()" class="sketch-btn-secondary w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>Hentikan</span>
+            </button>
         </section>
 
         <!-- ========================================= -->
-        <!-- LAYAR 3: SELESAI (MINTA ULANG WHATSAPP)   -->
+        <!-- LAYAR 3: TRANSMISI CAHAYA MORSE           -->
+        <!-- ========================================= -->
+        <section id="screen-play" class="hidden space-y-6">
+            <div class="text-center space-y-1">
+                <h2 id="play-status-title" class="text-lg font-extrabold text-ink uppercase tracking-wide">Mengirim Sinyal...</h2>
+                <p id="play-status-subtitle" class="text-xs font-mono text-ink-muted">Fokus mencatat kedipan cahaya</p>
+            </div>
+
+            <!-- Indikator Lingkaran Sinyal Besar -->
+            <div class="flex flex-col items-center justify-center py-4">
+                <div id="morse-lamp" class="sketch-circle w-44 h-44 rounded-full flex items-center justify-center">
+                    <span id="lamp-label" class="font-mono text-xs font-bold tracking-widest uppercase">GELAP</span>
+                </div>
+            </div>
+
+            <!-- Bar Progres Bergaya Garis Arsir Tinta -->
+            <div class="space-y-2">
+                <div class="w-full bg-paper rounded-md h-4 overflow-hidden border-2 border-ink p-0.5">
+                    <div id="progress-bar" class="hatch-fill h-full w-0 rounded-sm transition-all duration-150"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono font-bold text-ink">
+                    <span id="progress-text">Transmisi aktif</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+            </div>
+
+            <!-- Tombol Hentikan -->
+            <button onclick="stopTransmission()" class="sketch-btn-secondary w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Hentikan</span>
+            </button>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 4: SELESAI (MINTA ULANG WHATSAPP)   -->
         <!-- ========================================= -->
         <section id="screen-result" class="hidden space-y-6 text-center">
             <div class="space-y-5">
-                <div class="mx-auto w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-500 flex items-center justify-center text-amber-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <div class="mx-auto w-20 h-20 rounded-full sketch-box bg-ink text-paper-light flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                 </div>
                 <div class="space-y-2">
-                    <h2 class="text-2xl font-bold text-white">Transmisi Selesai</h2>
-                    <p class="text-sm text-slate-300 leading-relaxed">
-                        Sinyal cahaya telah selesai dikirim. Silakan terjemahkan dan pecahkan sendiri lokasi pos berikutnya dari kedipan cahaya tadi.
+                    <h2 id="result-title" class="text-2xl font-extrabold text-ink">Transmisi Selesai</h2>
+                    <p id="result-desc" class="text-sm text-ink-muted leading-relaxed">
+                        Sinyal cahaya telah selesai dikirim. Silakan terjemahkan catatan Anda dan menuju pos sesuai pesan yang diterima.
                     </p>
                 </div>
-                
-                <!-- Tombol Minta Ulang via WhatsApp -->
-                <a id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] active:scale-[0.98] text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-900/40">
-                    <!-- Ikon WhatsApp SVG -->
+
+                <!-- Tombol Utama Minta Ulang via WhatsApp -->
+                <a id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                         <path d="M20.52 3.48A11.82 11.82 0 0012.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.9 11.9 0 005.82 1.49h.01c6.58 0 11.95-5.37 11.95-11.96 0-3.19-1.24-6.19-3.5-8.41zM12.07 21.8h-.01a9.86 9.86 0 01-5.02-1.37l-.36-.21-3.7.97.99-3.61-.24-.37a9.85 9.85 0 01-1.51-5.25c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.9 6.99c0 5.45-4.44 9.84-9.93 9.84zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01s-.52.07-.79.37c-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
                     </svg>
                     <span>Minta Ulang via WhatsApp</span>
                 </a>
-                
-                <p class="text-[11px] text-slate-500">
-                    Jika regu Anda terlewat atau belum berhasil mencatat kedipan, hubungi panitia melalui tombol WhatsApp di atas.
+
+                <p class="text-[11px] font-mono text-ink-muted">
+                    Terlewat atau belum jelas? Hubungi panitia lewat tombol di atas.
                 </p>
             </div>
         </section>
@@ -178,26 +291,26 @@
         /* =====================================================================
          * KONFIGURASI MISI (SILAKAN EDIT BAGIAN INI SESUAI KEBUTUHAN)
          * ===================================================================== */
-        
-        // 1. Pesan rahasia lokasi pos yang diubah menjadi sandi Morse
+
+        // 1. Pesan rahasia lokasi pos yang diubah menjadi sandi Morse cahaya
         const SECRET_MESSAGE = "MENUJU MASJID AL FURQON";
 
-        // 2. Nomor WhatsApp panitia (gunakan kode negara tanpa '+')
-        const WA_NUMBER = "6283878085393";
-
-        // 3. Pesan otomatis yang dikirim ke WhatsApp saat peserta menekan tombol ulang
-        const WA_MESSAGE_TEXT = "hallo kakk arraffi,  saya ingin mengulang pesan dari morse cahaya yang tadi di berikan";
-
-        // 4. Durasi dasar 1 titik/dot dalam milidetik
+        // 2. Durasi 1 unit titik (dot) dalam milidetik
         const MORSE_SPEED_MS = 500;
 
-        // Perhitungan otomatis jeda & durasi berdasarkan MORSE_SPEED_MS
+        // 3. Nomor WhatsApp panitia (gunakan kode negara tanpa tanda '+')
+        const WA_NUMBER = "6283878085393";
+
+        // 4. Pesan otomatis saat peserta meminta pengulangan via WhatsApp
+        const WA_MESSAGE_TEXT = "Halo panitia, saya ingin meminta pengulangan sandi Morse cahaya untuk petunjuk pos.";
+
+        // Perhitungan otomatis standar durasi Morse berdasarkan MORSE_SPEED_MS
         const TIMING = {
-            DOT: MORSE_SPEED_MS,          // Durasi titik (.)
-            DASH: MORSE_SPEED_MS * 3,     // Durasi garis (-)
-            SYMBOL_GAP: MORSE_SPEED_MS,   // Jeda antar titik/garis dalam satu huruf
-            LETTER_GAP: MORSE_SPEED_MS * 3, // Jeda antar huruf
-            WORD_GAP: MORSE_SPEED_MS * 7  // Jeda antar kata (spasi)
+            DOT: MORSE_SPEED_MS,            // Durasi titik (.) = 1x
+            DASH: MORSE_SPEED_MS * 3,       // Durasi garis (-) = 3x
+            SYMBOL_GAP: MORSE_SPEED_MS,     // Jeda antar elemen = 1x
+            LETTER_GAP: MORSE_SPEED_MS * 3, // Jeda antar huruf = 3x
+            WORD_GAP: MORSE_SPEED_MS * 7    // Jeda antar kata (spasi) = 7x
         };
 
         /* =====================================================================
@@ -220,12 +333,11 @@
         let mediaStream = null;
         let videoTrack = null;
         let isTorchSupported = false;
-        let isPlaying = false;
-        let activeRunId = 0; // Mencegah tumpang tindih animasi saat tombol ulang ditekan
+        let activeRunId = 0;
 
-        // Referensi Elemen DOM
         const screens = {
             intro: document.getElementById('screen-intro'),
+            countdown: document.getElementById('screen-countdown'),
             play: document.getElementById('screen-play'),
             result: document.getElementById('screen-result')
         };
@@ -235,9 +347,6 @@
         const lampLabel = document.getElementById('lamp-label');
         const hardwareBadge = document.getElementById('hardware-badge');
 
-        /* =====================================================================
-         * FUNGSI UTILITAS NAVIGASI & WAKTU
-         * ===================================================================== */
         function showScreen(screenName) {
             Object.values(screens).forEach(el => el.classList.add('hidden'));
             screens[screenName].classList.remove('hidden');
@@ -248,91 +357,102 @@
         }
 
         /* =====================================================================
-         * 1. PERMINTAAN IZIN SENTER (MEDIA DEVICES TORCH API)
+         * 1. PERMINTAAN IZIN & PENUTUPAN SENTER (MEDIA DEVICES TORCH API)
          * ===================================================================== */
         async function requestTorchPermission() {
             const statusText = document.getElementById('permission-status-text');
-            const statusBox = document.getElementById('permission-status-box');
-            const btnStart = document.getElementById('btn-start');
             const btnPermission = document.getElementById('btn-permission');
 
-            statusText.textContent = "Memeriksa dukungan senter...";
+            statusText.textContent = "Memeriksa dukungan senter kamera...";
 
             try {
-                // Cek apakah browser mendukung mediaDevices
                 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
                     mediaStream = await navigator.mediaDevices.getUserMedia({
                         video: { facingMode: 'environment' }
                     });
-                    
+
                     videoTrack = mediaStream.getVideoTracks()[0];
                     const capabilities = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
 
                     if (capabilities.torch) {
                         isTorchSupported = true;
-                        statusText.textContent = "Senter perangkat siap digunakan!";
-                        statusText.className = "text-sm font-semibold text-emerald-400";
-                        statusBox.className = "bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-4 text-center space-y-1";
+                        statusText.textContent = "Senter perangkat aktif & siap digunakan!";
                         hardwareBadge.textContent = "TORCH ON";
-                        hardwareBadge.className = "font-mono text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400";
+                        hardwareBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-ink text-paper-light";
                     } else {
+                        // Tutup stream jika perangkat punya kamera tetapi tidak mendukung torch
+                        closeCameraStream();
                         isTorchSupported = false;
-                        statusText.textContent = "Senter tidak terdeteksi. Menggunakan mode layar berkedip.";
-                        statusText.className = "text-sm font-medium text-amber-400";
-                        statusBox.className = "bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 text-center space-y-1";
+                        statusText.textContent = "Senter tidak tersedia. Menggunakan mode Kilatan Layar Penuh.";
                         hardwareBadge.textContent = "MODE LAYAR";
-                        hardwareBadge.className = "font-mono text-[10px] px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400";
+                        hardwareBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink";
                     }
                 } else {
                     throw new Error("API tidak didukung");
                 }
             } catch (err) {
-                // Fallback jika izin ditolak atau perangkat adalah desktop tanpa kamera belakang
+                closeCameraStream();
                 isTorchSupported = false;
-                statusText.textContent = "Menggunakan mode layar berkedip (senter tidak tersedia).";
-                statusText.className = "text-sm font-medium text-sky-400";
-                statusBox.className = "bg-sky-500/10 border border-sky-500/40 rounded-2xl p-4 text-center space-y-1";
+                statusText.textContent = "Izin ditolak / tidak didukung. Menggunakan mode Kilatan Layar Penuh.";
                 hardwareBadge.textContent = "MODE LAYAR";
-                hardwareBadge.className = "font-mono text-[10px] px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-400";
+                hardwareBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink";
             }
 
-            // Aktifkan tombol Mulai setelah pengguna menekan tombol izin
-            btnStart.disabled = false;
-            btnStart.className = "w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm transition glow-accent flex items-center justify-center gap-2 cursor-pointer";
-            btnPermission.classList.add('opacity-60');
+            btnPermission.classList.add('opacity-70');
+        }
+
+        // Pastikan senter mati dan kamera ditutup rapat
+        async function closeCameraStream() {
+            if (isTorchSupported && videoTrack) {
+                try {
+                    await videoTrack.applyConstraints({
+                        advanced: [{ torch: false }]
+                    });
+                } catch (e) {}
+            }
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+            mediaStream = null;
+            videoTrack = null;
+            isTorchSupported = false;
         }
 
         /* =====================================================================
-         * 2. KONTROL LAMPU (SENTER HARDWARE + LAYAR VISUAL)
+         * 2. KONTROL CAHAYA (SENTER HARDWARE + KILATAN LAYAR PENUH)
          * ===================================================================== */
-        async function setLightState(isOn) {
-            // Update visual layar penuh & lingkaran lampu
+        async function setLightState(isOn, showFullScreenFlash = true) {
             if (isOn) {
-                flashOverlay.classList.add('morse-active');
-                morseLamp.classList.add('morse-active');
+                morseLamp.classList.add('light-on');
                 lampLabel.textContent = "NYALA";
-                lampLabel.className = "font-mono text-sm font-bold tracking-widest text-slate-900 uppercase";
+                if (showFullScreenFlash) {
+                    flashOverlay.classList.remove('flash-dark');
+                    flashOverlay.classList.add('flash-light');
+                }
             } else {
-                flashOverlay.classList.remove('morse-active');
-                morseLamp.classList.remove('morse-active');
-                lampLabel.textContent = "MATI";
-                lampLabel.className = "font-mono text-xs tracking-widest text-slate-600 uppercase";
+                morseLamp.classList.remove('light-on');
+                lampLabel.textContent = "GELAP";
+                if (showFullScreenFlash) {
+                    flashOverlay.classList.remove('flash-light');
+                    flashOverlay.classList.add('flash-dark');
+                }
             }
 
-            // Update lampu senter fisik jika didukung
             if (isTorchSupported && videoTrack) {
                 try {
                     await videoTrack.applyConstraints({
                         advanced: [{ torch: isOn }]
                     });
-                } catch (e) {
-                    // Abaikan error constraint sesaat agar kilatan layar tetap berjalan mulus
-                }
+                } catch (e) {}
             }
         }
 
+        function resetOverlay() {
+            flashOverlay.classList.remove('flash-dark', 'flash-light');
+        }
+
         /* =====================================================================
-         * 3. PEMUTARAN PESAN SANDI MORSE
+         * 3. KONVERSI TEKS KE URUTAN DURASI MORSE
          * ===================================================================== */
         function buildSequence(message) {
             const cleanMsg = message.toUpperCase().trim().replace(/\s+/g, ' ');
@@ -354,13 +474,11 @@
                         type: 'on',
                         duration: symbol === '.' ? TIMING.DOT : TIMING.DASH
                     });
-                    // Jeda antar elemen (titik/garis)
                     if (j < code.length - 1) {
                         sequence.push({ type: 'off', duration: TIMING.SYMBOL_GAP });
                     }
                 }
 
-                // Jeda antar huruf jika bukan karakter terakhir dan bukan diikuti spasi
                 if (i < cleanMsg.length - 1 && cleanMsg[i + 1] !== ' ') {
                     sequence.push({ type: 'off', duration: TIMING.LETTER_GAP });
                 }
@@ -368,37 +486,33 @@
             return sequence;
         }
 
+        /* =====================================================================
+         * 4. ALUR TRANSMISI & PEMBATALAN
+         * ===================================================================== */
         async function startTransmission() {
             const runId = ++activeRunId;
-            isPlaying = true;
-            showScreen('play');
+            const useScreenFlash = !isTorchSupported;
 
+            const countdownEl = document.getElementById('countdown-number');
             const progressBar = document.getElementById('progress-bar');
-            const progressText = document.getElementById('progress-text');
             const progressPercent = document.getElementById('progress-percent');
-            const titleEl = document.getElementById('play-status-title');
-            const subtitleEl = document.getElementById('play-status-subtitle');
 
-            await setLightState(false);
-            progressBar.style.width = '0%';
-            progressPercent.textContent = '0%';
+            resetOverlay();
+            showScreen('countdown');
 
-            // Hitung mundur 3, 2, 1 sebelum transmisi dimulai
+            // Hitung mundur besar 3 - 2 - 1
             for (let count = 3; count >= 1; count--) {
                 if (runId !== activeRunId) return;
-                titleEl.textContent = "Bersiap...";
-                subtitleEl.textContent = "Perhatikan lampu atau senter";
-                progressText.textContent = `Mulai dalam ${count}...`;
-                lampLabel.textContent = count;
-                lampLabel.className = "font-mono text-5xl font-bold text-amber-400";
+                countdownEl.textContent = count;
                 await sleep(1000);
             }
             if (runId !== activeRunId) return;
 
-            lampLabel.className = "font-mono text-xs tracking-widest text-slate-600 uppercase";
-            titleEl.textContent = "Sedang mengirim sinyal...";
-            subtitleEl.textContent = "Perhatikan kedipan cahaya";
-            progressText.textContent = "Transmisi aktif";
+            // Mulai layar transmisi
+            showScreen('play');
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            await setLightState(false, useScreenFlash);
 
             const sequence = buildSequence(SECRET_MESSAGE);
             const totalSteps = sequence.length;
@@ -407,7 +521,7 @@
                 if (runId !== activeRunId) return;
 
                 const step = sequence[i];
-                await setLightState(step.type === 'on');
+                await setLightState(step.type === 'on', useScreenFlash);
                 await sleep(step.duration);
 
                 const percent = Math.round(((i + 1) / totalSteps) * 100);
@@ -417,13 +531,35 @@
 
             if (runId !== activeRunId) return;
 
-            await setLightState(false);
-            isPlaying = false;
-            
-            // Langsung arahkan ke layar selesai dengan tombol WhatsApp
+            // Matikan cahaya & tutup stream kamera
+            await setLightState(false, false);
+            resetOverlay();
+            await closeCameraStream();
+            hardwareBadge.textContent = "SELESAI";
+            hardwareBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink";
+
+            showResultScreen("Transmisi Selesai", "Sinyal cahaya telah selesai dikirim. Silakan terjemahkan catatan Anda dan menuju pos sesuai pesan yang diterima.");
+        }
+
+        async function stopTransmission() {
+            activeRunId++;
+            await setLightState(false, false);
+            resetOverlay();
+            await closeCameraStream();
+            hardwareBadge.textContent = "DIHENTIKAN";
+            hardwareBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink";
+
+            showResultScreen("Transmisi Dihentikan", "Pengiriman sinyal telah dibatalkan. Silakan hubungi panitia melalui WhatsApp untuk meminta pengulangan.");
+        }
+
+        function showResultScreen(title, desc) {
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-desc').textContent = desc;
+
             const waBtn = document.getElementById('btn-whatsapp');
             const encodedMessage = encodeURIComponent(WA_MESSAGE_TEXT);
             waBtn.href = `https://wa.me/${WA_NUMBER}?text=${encodedMessage}`;
+
             showScreen('result');
         }
     </script>
