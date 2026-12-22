@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandi Morse Tulis - Misi Pengembaraan</title>
+    <!-- Tailwind CSS untuk layout responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font JetBrains Mono & Inter untuk kesan berkas catatan/mesin tik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        paper: {
+                            DEFAULT: '#f5f2ed',
+                            light: '#faf8f5',
+                            dark: '#e8e3da',
+                        },
+                        ink: {
+                            DEFAULT: '#0a1924',
+                            soft: '#1e2f3d',
+                            muted: '#4a5a68',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Latar belakang kertas gading dengan pola titik-titik halus (halftone/dot grid) */
+        .bg-sketch-paper {
+            background-color: #f5f2ed;
+            background-image: radial-gradient(rgba(10, 25, 36, 0.16) 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+        }
+
+        /* Kartu utama bergaya panel komik / sketsa kertas */
+        .sketch-card {
+            background-color: #faf8f5;
+            border: 3px solid #0a1924;
+            box-shadow: 6px 6px 0px #0a1924;
+        }
+
+        /* Kotak status bergaya catatan tegas */
+        .sketch-box {
+            background-color: #f5f2ed;
+            border: 2px solid #0a1924;
+            box-shadow: 3px 3px 0px #0a1924;
+        }
+
+        /* Lembar kertas catatan bergaris (notebook/sketchpad) */
+        .notebook-paper {
+            background-color: #faf8f5;
+            background-image:
+                linear-gradient(to right, transparent 36px, rgba(10, 25, 36, 0.18) 36px, rgba(10, 25, 36, 0.18) 38px, transparent 38px),
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 35px,
+                    rgba(10, 25, 36, 0.14) 35px,
+                    rgba(10, 25, 36, 0.14) 36px
+                );
+            border: 2px solid #0a1924;
+            box-shadow: 4px 4px 0px #0a1924;
+        }
+
+        /* Tombol utama tinta pekat dengan bayangan keras offset */
+        .sketch-btn-primary {
+            background-color: #0a1924;
+            color: #faf8f5;
+            border: 2px solid #0a1924;
+            box-shadow: 4px 4px 0px #4a5a68;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .sketch-btn-primary:hover:not(:disabled) {
+            background-color: #162a3a;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #0a1924;
+        }
+        .sketch-btn-primary:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #0a1924;
+        }
+
+        /* Progress bar bergaya arsir miring tinta */
+        .hatch-fill {
+            background-color: #0a1924;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                #0a1924,
+                #0a1924 6px,
+                #2a3e4f 6px,
+                #2a3e4f 10px
+            );
+        }
+
+        /* Animasi simbol Morse saat baru ditulis / digoreskan */
+        @keyframes inkStroke {
+            0% {
+                opacity: 0;
+                transform: scale(0.55) translateY(-3px);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.1) translateY(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .morse-stroke {
+            display: inline-block;
+            animation: inkStroke 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Animasi kursor pena / tinta berkedip */
+        @keyframes cursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .pen-cursor {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            animation: cursorBlink 0.75s step-end infinite;
+        }
+    </style>
+</head>
+<body class="bg-sketch-paper text-ink min-h-screen flex flex-col justify-center items-center p-4 font-sans selection:bg-ink selection:text-paper-light">
+
+    <!-- Container Utama -->
+    <main class="relative z-10 w-full max-w-lg sketch-card rounded-2xl p-5 sm:p-8">
+
+        <!-- Header Status Misi -->
+        <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-dashed border-ink/40">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex rounded-full h-3 w-3 bg-ink"></span>
+                <span class="font-mono text-xs font-bold tracking-widest text-ink uppercase">BERKAS MISI // 03</span>
+            </div>
+            <span id="status-badge" class="font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink uppercase">
+                STANDBY
+            </span>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 1: PERSIAPAN                        -->
+        <!-- ========================================= -->
+        <section id="screen-intro" class="space-y-6">
+            <div class="text-center space-y-3">
+                <div class="mx-auto w-16 h-16 rounded-xl sketch-box flex items-center justify-center text-ink">
+                    <!-- Ikon Pena / Tinta SVG -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink uppercase">Sandi Morse Tulis</h1>
+                <p class="text-sm text-ink-muted leading-relaxed">
+                    Siapkan alat tulis dan kertas catatan Anda. Perhatikan setiap titik (<span class="font-mono font-bold text-ink">•</span>) dan garis (<span class="font-mono font-bold text-ink">—</span>) yang digoreskan untuk memecahkan petunjuk lokasi pos berikutnya.
+                </p>
+            </div>
+
+            <!-- Box Petunjuk Pembacaan -->
+            <div class="sketch-box rounded-xl p-4 space-y-2 text-left">
+                <p class="text-[11px] font-mono font-bold uppercase tracking-wider text-ink-muted">Panduan Catatan</p>
+                <ul class="text-xs font-mono text-ink space-y-1.5 leading-relaxed">
+                    <li>• Simbol <span class="font-bold">•</span> = Titik &nbsp;|&nbsp; <span class="font-bold">—</span> = Garis</li>
+                    <li>• Tanda <span class="font-bold px-1 border border-ink/40 rounded">/</span> = Pemisah antar huruf</li>
+                    <li>• Baris baru = Kata berikutnya</li>
+                </ul>
+            </div>
+
+            <!-- Tombol Mulai -->
+            <div class="pt-1">
+                <button id="btn-start" onclick="startWriting()" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Mulai Menulis Sandi</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-[11px] font-mono text-center text-ink-muted">
+                *Huruf asli tidak ditampilkan. Terjemahkan sandi dari lembar catatan.
+            </p>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 2: HITUNG MUNDUR (3 - 2 - 1)        -->
+        <!-- ========================================= -->
+        <section id="screen-countdown" class="hidden space-y-6 text-center py-4">
+            <div class="space-y-1">
+                <h2 class="text-lg font-extrabold text-ink uppercase tracking-wide">Bersiap...</h2>
+                <p class="text-xs font-mono text-ink-muted">Pena akan segera menggoreskan sandi</p>
+            </div>
+
+            <div class="flex flex-col items-center justify-center py-6">
+                <div class="w-40 h-40 rounded-full sketch-box bg-paper-light border-4 flex items-center justify-center">
+                    <span id="countdown-number" class="font-mono text-7xl font-extrabold text-ink">3</span>
+                </div>
+            </div>
+
+            <p class="text-xs font-mono text-ink-muted">
+                Fokus ke lembar catatan...
+            </p>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- LAYAR 3: KERTAS CATATAN TRANSMISI         -->
+        <!-- (Tetap terlihat saat selesai agar mudah   -->
+        <!--  disalin oleh peserta)                    -->
+        <!-- ========================================= -->
+        <section id="screen-play" class="hidden space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 id="play-status-title" class="text-base font-extrabold text-ink uppercase tracking-wide">Menulis Sandi...</h2>
+                    <p id="play-status-subtitle" class="text-[11px] font-mono text-ink-muted">Catat setiap simbol titik &amp; garis</p>
+                </div>
+                <span id="symbol-counter" class="font-mono text-xs font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink">
+                    0%
+                </span>
+            </div>
+
+            <!-- Lembar Kertas Catatan Bergaris (Notebook/Sketchpad) -->
+            <div class="notebook-paper rounded-xl p-4 pl-12 min-h-[210px] max-h-[340px] overflow-y-auto relative">
+                <!-- Label Sudut Kertas -->
+                <div class="text-[10px] font-mono font-bold text-ink/50 uppercase tracking-widest mb-2 border-b border-ink/20 pb-1">
+                    LEMBAR CATATAN MORSE
+                </div>
+
+                <!-- Kontainer Baris-Baris Sandi Morse -->
+                <div id="morse-notebook" class="font-mono text-xl sm:text-2xl font-extrabold text-ink leading-[36px] tracking-wider break-words">
+                    <!-- Baris kata dan simbol Morse akan ditulis di sini secara dinamis -->
+                </div>
+            </div>
+
+            <!-- Bilah Progres Bergaya Arsir Tinta -->
+            <div class="space-y-1.5">
+                <div class="w-full bg-paper rounded-md h-4 overflow-hidden border-2 border-ink p-0.5">
+                    <div id="progress-bar" class="hatch-fill h-full w-0 rounded-sm transition-all duration-150"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-mono font-bold text-ink">
+                    <span id="progress-text">Pena sedang bergerak...</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+            </div>
+
+            <!-- ========================================= -->
+            <!-- PANEL SELESAI (Di bawah kertas catatan)   -->
+            <!-- ========================================= -->
+            <div id="result-panel" class="hidden pt-4 border-t-2 border-dashed border-ink/40 space-y-4 text-center">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border-2 border-ink bg-ink text-paper-light text-xs font-mono font-bold uppercase">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Penulisan Selesai</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">
+                        Semua simbol sandi Morse telah tertulis di lembar catatan di atas. Silakan terjemahkan simbol tersebut untuk menemukan lokasi pos berikutnya.
+                    </p>
+                </div>
+
+                <!-- Tombol Utama Minta Ulang via WhatsApp -->
+                <a id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="sketch-btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path d="M20.52 3.48A11.82 11.82 0 0012.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.24-1.64a11.9 11.9 0 005.82 1.49h.01c6.58 0 11.95-5.37 11.95-11.96 0-3.19-1.24-6.19-3.5-8.41zM12.07 21.8h-.01a9.86 9.86 0 01-5.02-1.37l-.36-.21-3.7.97.99-3.61-.24-.37a9.85 9.85 0 01-1.51-5.25c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.9 6.99c0 5.45-4.44 9.84-9.93 9.84zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01s-.52.07-.79.37c-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                    </svg>
+                    <span>Minta Ulang via WhatsApp</span>
+                </a>
+
+                <p class="text-[11px] font-mono text-ink-muted">
+                    Butuh pengulangan atau petunjuk tambahan? Hubungi panitia lewat tombol di atas.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+         * KONFIGURASI PANITIA (SILAKAN EDIT BAGIAN INI SESUAI KEBUTUHAN)
+         * ===================================================================== */
+
+        // 1. Pesan rahasia yang akan diubah menjadi sandi Morse tulis (TIDAK ditampilkan sebagai teks biasa)
+        const SECRET_MESSAGE = "MENUJU LAPANGAN DADAP";
+
+        // 2. Jeda animasi per simbol titik (•) / garis (—) dalam milidetik
+        const CHAR_DELAY_MS = 350;
+
+        // 3. Jeda antar huruf dalam milidetik
+        const LETTER_GAP_MS = 800;
+
+        // 4. Jeda antar kata (baris baru) dalam milidetik
+        const WORD_GAP_MS = 1400;
+
+        // 5. Nomor WhatsApp panitia (gunakan kode negara tanpa tanda '+')
+        const WA_NUMBER = "6283878085393";
+
+        // 6. Pesan otomatis saat peserta meminta pengulangan via WhatsApp
+        const WA_MESSAGE_TEXT = "Halo Kak, saya ingin meminta ulang sandi Morse tulis untuk petunjuk lokasi pos.";
+
+        /* =====================================================================
+         * KAMUS SANDI MORSE INTERNASIONAL
+         * ===================================================================== */
+        const MORSE_CODE = {
+            'A': '.-',   'B': '-...', 'C': '-.-.', 'D': '-..',  'E': '.',
+            'F': '..-.', 'G': '--.',  'H': '....', 'I': '..',   'J': '.---',
+            'K': '-.-',  'L': '.-..', 'M': '--',   'N': '-.',   'O': '---',
+            'P': '.--.', 'Q': '--.-', 'R': '.-.',  'S': '...',  'T': '-',
+            'U': '..-',  'V': '...-', 'W': '.--',  'X': '-..-', 'Y': '-.--',
+            'Z': '--..',
+            '0': '-----','1': '.----','2': '..---','3': '...--','4': '....-',
+            '5': '.....','6': '-....','7': '--...','8': '---..','9': '----.'
+        };
+
+        /* =====================================================================
+         * VARIABEL STATE & DOM
+         * ===================================================================== */
+        const screens = {
+            intro: document.getElementById('screen-intro'),
+            countdown: document.getElementById('screen-countdown'),
+            play: document.getElementById('screen-play')
+        };
+
+        const statusBadge = document.getElementById('status-badge');
+        const notebookEl = document.getElementById('morse-notebook');
+        const resultPanel = document.getElementById('result-panel');
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(el => el.classList.add('hidden'));
+            screens[screenName].classList.remove('hidden');
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Membuat elemen kursor pena tinta berkedip
+        function createPenCursor() {
+            const cursor = document.createElement('span');
+            cursor.className = 'pen-cursor ml-1 text-ink';
+            cursor.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 000-1.42l-2.34-2.34a1.003 1.003 0 00-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>`;
+            return cursor;
+        }
+
+        /* =====================================================================
+         * KONVERSI TEKS KE STRUKTUR KATA -> HURUF -> SIMBOL MORSE
+         * ===================================================================== */
+        function parseMessageToWords(message) {
+            const rawWords = message.toUpperCase().trim().split(/\s+/);
+            const words = [];
+
+            for (const word of rawWords) {
+                const letters = [];
+                for (let i = 0; i < word.length; i++) {
+                    const ch = word[i];
+                    if (MORSE_CODE[ch]) {
+                        letters.push(MORSE_CODE[ch]);
+                    }
+                }
+                if (letters.length > 0) {
+                    words.push(letters);
+                }
+            }
+            return words;
+        }
+
+        /* =====================================================================
+         * ALUR UTAMA PENULISAN SANDI MORSE
+         * ===================================================================== */
+        async function startWriting() {
+            const countdownEl = document.getElementById('countdown-number');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const progressPercent = document.getElementById('progress-percent');
+            const symbolCounter = document.getElementById('symbol-counter');
+            const titleEl = document.getElementById('play-status-title');
+            const subtitleEl = document.getElementById('play-status-subtitle');
+
+            // 1. Layar Hitung Mundur 3 - 2 - 1
+            statusBadge.textContent = "PERSIAPAN";
+            showScreen('countdown');
+            for (let count = 3; count >= 1; count--) {
+                countdownEl.textContent = count;
+                await sleep(1000);
+            }
+
+            // 2. Persiapan Layar Kertas Catatan
+            showScreen('play');
+            resultPanel.classList.add('hidden');
+            notebookEl.innerHTML = '';
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            symbolCounter.textContent = '0%';
+            titleEl.textContent = 'Menulis Sandi...';
+            subtitleEl.textContent = 'Catat setiap simbol titik & garis';
+            progressText.textContent = 'Pena sedang bergerak...';
+
+            statusBadge.textContent = "AKTIF";
+            statusBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-ink text-paper-light uppercase";
+
+            const words = parseMessageToWords(SECRET_MESSAGE);
+            const totalSymbols = words.reduce((acc, w) => acc + w.reduce((a, l) => a + l.length, 0), 0);
+            let writtenSymbols = 0;
+
+            const penCursor = createPenCursor();
+
+            // 3. Animasi Penulisan Kata demi Kata, Huruf demi Huruf, Simbol demi Simbol
+            for (let wIdx = 0; wIdx < words.length; wIdx++) {
+                const word = words[wIdx];
+
+                // Buat baris baru untuk setiap kata
+                const rowEl = document.createElement('div');
+                rowEl.className = 'flex flex-wrap items-center gap-y-1 mb-2 min-h-[36px]';
+                notebookEl.appendChild(rowEl);
+                rowEl.appendChild(penCursor);
+
+                for (let lIdx = 0; lIdx < word.length; lIdx++) {
+                    const code = word[lIdx];
+
+                    const letterGroup = document.createElement('span');
+                    letterGroup.className = 'inline-flex items-center gap-1';
+                    rowEl.insertBefore(letterGroup, penCursor);
+
+                    for (let sIdx = 0; sIdx < code.length; sIdx++) {
+                        const rawSym = code[sIdx];
+                        const span = document.createElement('span');
+                        span.className = 'morse-stroke';
+                        span.textContent = rawSym === '.' ? '•' : '—';
+                        letterGroup.appendChild(span);
+
+                        writtenSymbols++;
+                        const percent = Math.round((writtenSymbols / totalSymbols) * 100);
+                        progressBar.style.width = `${percent}%`;
+                        progressPercent.textContent = `${percent}%`;
+                        symbolCounter.textContent = `${percent}%`;
+
+                        // Auto-scroll lembut ke bawah jika kertas penuh
+                        notebookEl.parentElement.scrollTop = notebookEl.parentElement.scrollHeight;
+
+                        await sleep(CHAR_DELAY_MS);
+                    }
+
+                    // Pemisah antar huruf menggunakan garis miring tipis '/'
+                    if (lIdx < word.length - 1) {
+                        const sep = document.createElement('span');
+                        sep.className = 'morse-stroke text-ink/40 font-normal mx-2 text-lg select-none';
+                        sep.textContent = '/';
+                        rowEl.insertBefore(sep, penCursor);
+
+                        await sleep(LETTER_GAP_MS);
+                    }
+                }
+
+                // Jeda antar kata sebelum pindah ke baris berikutnya
+                if (wIdx < words.length - 1) {
+                    progressText.textContent = 'Pindah baris kata baru...';
+                    await sleep(WORD_GAP_MS);
+                    progressText.textContent = 'Pena sedang bergerak...';
+                }
+            }
+
+            // 4. Hapus kursor pena setelah selesai menulis
+            if (penCursor.parentElement) {
+                penCursor.remove();
+            }
+
+            // 5. Tampilkan Panel Selesai di bawah lembar catatan (agar peserta masih bisa menyalin)
+            titleEl.textContent = 'Penulisan Selesai';
+            subtitleEl.textContent = 'Lembar catatan tetap terbuka untuk disalin';
+            progressText.textContent = 'Semua simbol selesai ditulis';
+            statusBadge.textContent = 'SELESAI';
+            statusBadge.className = "font-mono text-[10px] font-bold px-2.5 py-1 rounded border-2 border-ink bg-paper text-ink uppercase";
+
+            const waBtn = document.getElementById('btn-whatsapp');
+            waBtn.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_MESSAGE_TEXT)}`;
+
+            resultPanel.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
